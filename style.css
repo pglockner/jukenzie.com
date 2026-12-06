@@ -69,28 +69,101 @@ header div { flex: 1 1 0; }
 .lead { font-size: 19px; margin: 28px 0 24px; }
 .fine { color: var(--muted); font-size: 15px; }
 
-/* home */
+/* home and 404: "Blanket", the colors of Jukenzie's blanket: navy on cream by day,
+   cream on navy by night. */
+.home {
+  --bg: #f7f1e6;
+  --text: #1d2340;
+  --heading: #1d2340;
+  --muted: #7a6a55;
+  --lead: #3a3f5c;
+  --body2: #5d5a55;
+  --label: #a08b6d;
+  --where: #a08b6d;
+  --rule: #dccfb9;
+  --line: #e6dac6;
+  --accent: #203f86;
+  --ring: #203f86;
+  --halo: #ebdfca;
+  min-height: 100vh; /* so the dark gradient reaches the bottom of the window */
+  font-size: 18px;
+  line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  .home {
+    --bg: #0f1426;
+    --text: #f1e8d6;
+    --heading: #f6eedf;
+    --muted: #c9b08a;
+    --lead: #d9d1c2;
+    --body2: #b9b3a8;
+    --label: #c9b08a;
+    --where: #8f9cc4;
+    --rule: #2f3b63;
+    --line: #26315a;
+    --accent: #e2c79c;
+    --ring: #3b5bb0;
+    --halo: #1d2647;
+    background: radial-gradient(ellipse at 50% -10%, #22305c, #141b33 55%, #0f1426) no-repeat #0f1426;
+  }
+  .home .portrait { box-shadow: 0 0 0 10px var(--halo), 0 18px 40px rgba(0, 0, 0, 0.45); }
+}
+.home main { max-width: 760px; }
 .portrait {
   display: block;
-  width: 240px;
-  max-width: 70%;
-  height: auto;
-  margin: 0 auto 28px;
-  border-radius: 20px;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 58%;
+  border: 6px solid var(--ring);
+  box-shadow: 0 0 0 10px var(--halo);
 }
-.home h1 { text-align: center; }
-.home .tagline { text-align: center; }
-.not-found .lead { text-align: center; }
-.projects { list-style: none; padding: 0; margin: 0; }
-.projects li {
-  margin: 0;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
+.home h1 {
+  text-align: center;
+  font-size: 58px;
+  line-height: 1.05;
+  color: var(--heading);
+  font-family: "New York", "Iowan Old Style", Georgia, serif;
 }
-.projects a { font-weight: 600; text-decoration: none; }
+.home .tagline {
+  text-align: center;
+  font: italic 21px "New York", "Iowan Old Style", Georgia, serif;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.home .lead { font-size: 20px; text-align: center; max-width: 600px; margin: 30px auto 46px; color: var(--lead); }
+.home h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--label);
+  margin-bottom: 8px;
+}
+.home h2::before, .home h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.projects { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.projects li { margin: 0; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.projects a { font: 600 21px "New York", "Iowan Old Style", Georgia, serif; text-decoration: none; }
 .projects a:hover { text-decoration: underline; }
-.projects .where { color: var(--muted); font-size: 14px; margin-left: 6px; }
-.projects p { margin: 2px 0 0; color: var(--muted); font-size: 16px; }
+.projects p a { font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.projects .where {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--where);
+  margin: 2px 0 4px;
+}
+.projects p { margin: 0; color: var(--body2); font-size: 16px; }
+.home footer { text-align: center; margin-top: 46px; border-top: 0; color: var(--muted); }
+@media (max-width: 620px) {
+  .projects { grid-template-columns: 1fr; }
+  .home h1 { font-size: 44px; }
+}
 
 .download {
   display: inline-block;
