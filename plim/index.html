@@ -66,7 +66,7 @@ plim song.mp3</code></pre>
 tar -xf <span data-stem="x86_64-unknown-linux-gnu">plim-v*-x86_64-unknown-linux-gnu</span>.tar.gz
 sudo mv <span data-stem="x86_64-unknown-linux-gnu">plim-v*-x86_64-unknown-linux-gnu</span>/plim /usr/local/bin/
 plim song.mp3</code></pre>
-  <p class="fine">On ARM64, put <code>aarch64</code> in place of <code>x86_64</code>. plim plays through ALSA, so it needs the ALSA library, <code>libasound.so.2</code>, which desktop systems almost always have (package <code>libasound2t64</code> on Ubuntu 24.04 and Debian 13, <code>alsa-lib</code> on Fedora); PipeWire and PulseAudio systems work through it. The builds need glibc 2.39 or later, as in Ubuntu 24.04, Debian 13 and current Fedora; on older systems, build from source.</p>
+  <p class="fine">On ARM64, use <code>aarch64</code> in place of <code>x86_64</code>. Needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, current Fedora; on older systems, build from source) and the ALSA library, which desktops almost always have (<code>libasound2t64</code> on Ubuntu and Debian, <code>alsa-lib</code> on Fedora; PipeWire and PulseAudio work through it).</p>
 
   <h3 id="install-windows">Windows</h3>
   <p>In PowerShell:</p>
@@ -158,6 +158,48 @@ cd <span data-stem="x86_64-pc-windows-msvc">plim-v*-x86_64-pc-windows-msvc</span
         line.hidden = false;
       })
       .catch(() => {});
+  })();
+
+  // A Copy button on each command block. It copies the commands as shown,
+  // version included; if the browser refuses, it selects them to copy by hand.
+  (function () {
+    const status = document.createElement("p");
+    status.className = "hidden-status";
+    status.setAttribute("role", "status");
+    document.querySelector("main").append(status);
+
+    document.querySelectorAll("pre > code").forEach(code => {
+      const pre = code.parentElement;
+      const box = document.createElement("div");
+      box.className = "commands";
+      pre.replaceWith(box);
+      box.append(pre);
+
+      let heading = box.previousElementSibling;
+      while (heading && heading.tagName !== "H3") heading = heading.previousElementSibling;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy";
+      button.textContent = "Copy";
+      button.setAttribute("aria-label", "Copy the " + (heading ? heading.textContent : "") + " commands");
+      box.append(button);
+
+      let timer;
+      const show = text => {
+        button.textContent = text;
+        status.textContent = text;
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = "Copy"; status.textContent = ""; }, 2000);
+      };
+      button.addEventListener("click", () => {
+        const text = code.textContent;
+        const copy = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+        copy.then(() => show("Copied"), () => {
+          getSelection().selectAllChildren(code);
+          show("Selected: copy it");
+        });
+      });
+    });
   })();
 </script>
 </body>
