@@ -19,7 +19,7 @@
   <h1>plim</h1>
   <p class="tagline">Play Local Inline Music</p>
 
-  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way.</p>
+  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way. It's one small program with nothing else to install: it decodes MP3, FLAC, Opus and the rest itself, with no FFmpeg.</p>
 
   <img class="demo" src="demo.svg" width="780" height="600"
        alt="A terminal playing an album with plim: cover art, the track title, its tags and a progress line, then the smaller output modes">
@@ -28,9 +28,9 @@
   <ul class="features">
     <li><strong>Just plays files.</strong> No music library to build, no full-screen interface, no background service.</li>
     <li><strong>Inline output.</strong> It prints a few lines and a live progress line, and never takes over the screen or your scrollback. Two smaller modes go down to a single line.</li>
-    <li><strong>Album art in the terminal</strong> in Kitty, Ghostty, iTerm2, WezTerm and Sixel terminals, or in a small window of its own.</li>
+    <li><strong>Album art in the terminal</strong> in Kitty, Ghostty, Rex, iTerm2, WezTerm, Konsole and Sixel terminals, or in a small window of its own.</li>
     <li><strong>Familiar keys:</strong> Space to pause, arrows to seek, <code>&lt;</code> and <code>&gt;</code> for tracks, <code>?</code> for help. Press Ctrl+Z and type <code>bg</code> to keep listening in the background (macOS and Linux).</li>
-    <li><strong>One self-contained program</strong> that decodes MP3, FLAC, Ogg Vorbis and Opus, AAC and ALAC, WAV and AIFF itself, with no FFmpeg.</li>
+    <li><strong>The common formats:</strong> MP3, FLAC, Ogg Vorbis and Opus, AAC and ALAC in MP4 and M4A, WAV, AIFF, Matroska and WebM, and CAF.</li>
     <li><strong>Scriptable:</strong> <code>plim ctl</code> pauses, seeks, sets the volume and changes the queue of a running plim, from scripts, status bars or other programs.</li>
   </ul>
 
@@ -77,7 +77,7 @@ cd <span data-stem="x86_64-pc-windows-msvc">plim-v*-x86_64-pc-windows-msvc</span
   <p class="fine">To run it as <code>plim</code> from any folder, move <code>plim.exe</code> to a folder on your PATH.</p>
 
   <h2>Source</h2>
-  <p>plim is free and open source under the MIT license. The source, the full README with every flag and key, and the release notes are on <a href="https://github.com/pglockner/plim">GitHub</a>.</p>
+  <p>plim is free and open source. Written in Rust, MIT license. The source, the full README with every flag and key, and the release notes are on <a href="https://github.com/pglockner/plim">GitHub</a>.</p>
 
   <footer>
     Questions: <a href="mailto:support@jukenzie.com?subject=plim">support@jukenzie.com</a><br>
