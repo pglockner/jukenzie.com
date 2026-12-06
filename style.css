@@ -1,4 +1,4 @@
-/* The home page and the Matchsticks and Sweep Radio pages. (Soapcap's page keeps its own.) */
+/* The home page and the Matchsticks, Sweep Radio and plim pages. (Soapcap's page keeps its own.) */
 :root {
   --bg: #f6f4f0;
   --text: #1f1c19;
@@ -177,5 +177,65 @@ header div { flex: 1 1 0; }
 .download:hover { filter: brightness(1.08); }
 /* A small line about the Download button above it sits 8 px below it (14 px collapsed with -6 px). */
 .under { margin-top: -6px; }
+
+/* plim: the Blanket theme (body "home plim"), plus the demo, the download list
+   and command blocks. */
+.plim { --code-bg: #fdf9f1; }
+@media (prefers-color-scheme: dark) {
+  .plim { --code-bg: #0b1020; }
+}
+.plim .demo { display: block; width: 100%; height: auto; margin: 0 auto; }
+.plim .features li { margin: 10px 0; }
+.plim h3 {
+  font: 600 21px "New York", "Iowan Old Style", Georgia, serif;
+  color: var(--heading);
+  margin: 30px 0 8px;
+}
+.plim code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+.plim pre {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.plim pre code { font: inherit; white-space: pre; }
+/* The Copy button (added by the page's script) sits in the block's top-right
+   corner; on a phone the block gets a strip of its own for it. */
+.plim .commands { position: relative; }
+.plim .copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--accent);
+  font: 600 13px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  cursor: pointer;
+}
+.plim .copy:hover { border-color: var(--accent); }
+.plim .copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.plim .hidden-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+@media (max-width: 620px) {
+  .plim .commands pre { padding-top: 44px; }
+}
+.plim .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.plim .download.second { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.plim .assets { list-style: none; padding: 0; margin: 24px 0 0; }
+.plim .assets li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.plim .assets li:first-child { border-top: 1px solid var(--line); }
+.plim .file { color: var(--muted); font: 14px/1.9 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 
 footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
