@@ -19,6 +19,11 @@ Plain HTML and CSS, no build step.
 | `CNAME` | The custom domain, `jukenzie.com` |
 | `.nojekyll` | Tells Pages to serve the files as they are, without a Jekyll build |
 
+Every page below the home page (not `404.html`) opens its `<main>` with a
+link back to the home page, "← Jukenzie" (`<nav class="site-nav">`, styled in
+`style.css` and in Soapcap's own styles); a new page needs that line, as well
+as the GoatCounter script line (see below).
+
 DNS is at Porkbun: four A records for `jukenzie.com` (185.199.108–111.153)
 and a `www` CNAME to `pglockner.github.io`. They point at GitHub Pages, not at
 this repo; the `CNAME` file and the repo's Pages settings claim the domain.
