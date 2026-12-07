@@ -15,6 +15,7 @@ Plain HTML and CSS, no build step.
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
 | `style.css` | Styles for every page but Soapcap's |
+| `count.v5.js` | GoatCounter's visit counter, loaded by every page (see below) |
 | `CNAME` | The custom domain, `jukenzie.com` |
 | `.nojekyll` | Tells Pages to serve the files as they are, without a Jekyll build |
 
@@ -24,6 +25,21 @@ this repo; the `CNAME` file and the repo's Pages settings claim the domain.
 Mail, such as support@jukenzie.com, goes through Porkbun's email forwarding:
 MX records to `fwd1.porkbun.com` (10) and `fwd2.porkbun.com` (20), and an SPF
 record, `v=spf1 include:_spf.porkbun.com ~all`. There is no DMARC record.
+
+Visits are counted by GoatCounter, site code `jukenzie`
+(https://jukenzie.goatcounter.com). Every page loads `/count.v5.js`, which
+sends its counts to `https://jukenzie.goatcounter.com/count` (the
+`data-goatcounter` attribute on the script tag). The script is served from
+this site because content blockers often block GoatCounter's own script
+host, gc.zgo.at. It is GoatCounter's count.js version 5, copied unchanged from
+https://gc.zgo.at/count.v5.js (the same file as `public/count.v5.js` in
+`arp242/goatcounter`); a copy is the right one if its SHA-384 matches the
+integrity hash for v5 at https://www.goatcounter.com/help/countjs-versions,
+which `openssl dgst -sha384 -binary count.v5.js | openssl base64 -A` prints.
+To move to a newer version, replace the file and change the `src` on every page.
+On `plim/`, the download links also count clicks as GoatCounter events named
+`plim-download-…`. GoatCounter doesn't count visits from localhost, so local
+previews don't count.
 
 Preview locally with any static server from the repo root, for example
 `python3 -m http.server`, then open http://localhost:8000 (that server

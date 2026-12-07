@@ -13,6 +13,7 @@
 <link rel="icon" href="../icon.png">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
+<script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
 </head>
 <body class="home plim">
 <main>
@@ -36,16 +37,16 @@
 
   <h2>Download</h2>
   <p class="fine" id="version" hidden></p>
-  <p class="picks" id="picks"><a class="download" href="https://github.com/pglockner/plim/releases/latest">Download from GitHub</a></p>
+  <p class="picks" id="picks"><a class="download" data-goatcounter-click="plim-download-github" href="https://github.com/pglockner/plim/releases/latest">Download from GitHub</a></p>
   <p class="fine under" id="which-mac" hidden>Not sure which Mac? Apple menu › About This Mac: a chip named Apple M1 or later is Apple Silicon.</p>
 
   <ul class="assets">
-    <li><a data-target="aarch64-apple-darwin" href="https://github.com/pglockner/plim/releases/latest">macOS, Apple Silicon</a><span class="file" data-file="aarch64-apple-darwin"></span></li>
-    <li><a data-target="x86_64-apple-darwin" href="https://github.com/pglockner/plim/releases/latest">macOS, Intel</a><span class="file" data-file="x86_64-apple-darwin"></span></li>
-    <li><a data-target="x86_64-unknown-linux-gnu" href="https://github.com/pglockner/plim/releases/latest">Linux, x86_64</a><span class="file" data-file="x86_64-unknown-linux-gnu"></span></li>
-    <li><a data-target="aarch64-unknown-linux-gnu" href="https://github.com/pglockner/plim/releases/latest">Linux, ARM64</a><span class="file" data-file="aarch64-unknown-linux-gnu"></span></li>
-    <li><a data-target="x86_64-pc-windows-msvc" href="https://github.com/pglockner/plim/releases/latest">Windows, x86_64</a><span class="file" data-file="x86_64-pc-windows-msvc"></span></li>
-    <li><a href="https://github.com/pglockner/plim/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a><span class="file">checksums for all five</span></li>
+    <li><a data-target="aarch64-apple-darwin" data-goatcounter-click="plim-download-mac-arm64" href="https://github.com/pglockner/plim/releases/latest">macOS, Apple Silicon</a><span class="file" data-file="aarch64-apple-darwin"></span></li>
+    <li><a data-target="x86_64-apple-darwin" data-goatcounter-click="plim-download-mac-x86_64" href="https://github.com/pglockner/plim/releases/latest">macOS, Intel</a><span class="file" data-file="x86_64-apple-darwin"></span></li>
+    <li><a data-target="x86_64-unknown-linux-gnu" data-goatcounter-click="plim-download-linux-x86_64" href="https://github.com/pglockner/plim/releases/latest">Linux, x86_64</a><span class="file" data-file="x86_64-unknown-linux-gnu"></span></li>
+    <li><a data-target="aarch64-unknown-linux-gnu" data-goatcounter-click="plim-download-linux-arm64" href="https://github.com/pglockner/plim/releases/latest">Linux, ARM64</a><span class="file" data-file="aarch64-unknown-linux-gnu"></span></li>
+    <li><a data-target="x86_64-pc-windows-msvc" data-goatcounter-click="plim-download-windows" href="https://github.com/pglockner/plim/releases/latest">Windows, x86_64</a><span class="file" data-file="x86_64-pc-windows-msvc"></span></li>
+    <li><a data-goatcounter-click="plim-download-checksums" href="https://github.com/pglockner/plim/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a><span class="file">checksums for all five</span></li>
   </ul>
 
   <h2>Install</h2>
@@ -118,12 +119,18 @@ cd <span data-stem="x86_64-pc-windows-msvc">plim-v*-x86_64-pc-windows-msvc</span
         const a = document.createElement("a");
         a.className = i ? "download second" : "download";
         a.dataset.target = target;
+        // Counted under the same click event as its link in the list below.
+        a.dataset.goatcounterClick = document.querySelector('.assets [data-target="' + target + '"]').dataset.goatcounterClick;
         a.href = REPO + "/latest";
         a.textContent = label;
         box.append(a);
       });
       document.getElementById("which-mac").hidden = picks !== PICKS.mac;
     }
+
+    // GoatCounter binds its click events once, when its script runs. If that
+    // was before these buttons existed, bind again; it skips links already bound.
+    if (window.goatcounter && goatcounter.bind_events) goatcounter.bind_events();
 
     fetch("https://api.github.com/repos/pglockner/plim/releases/latest")
       .then(r => r.ok ? r.json() : Promise.reject())
