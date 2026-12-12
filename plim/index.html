@@ -21,7 +21,7 @@
   <h1>plim</h1>
   <p class="tagline">Play Local Inline Music</p>
 
-  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way. It's one small program with nothing else to install: it decodes MP3, FLAC, Opus and the rest itself, with no FFmpeg.</p>
+  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way. It's one small program that decodes MP3, FLAC, Opus and the rest itself, so there's no FFmpeg to install.</p>
 
   <img class="demo" src="demo.svg" width="780" height="600"
        alt="A terminal playing an album with plim: cover art, the track title, its tags and a progress line, then the smaller output modes">
@@ -36,7 +36,17 @@
     <li><strong>Scriptable:</strong> <code>plim ctl</code> pauses, seeks, sets the volume and changes the queue of a running plim, from scripts, status bars or other programs.</li>
   </ul>
 
+  <h2>Install</h2>
+  <h3>Homebrew</h3>
+  <p>For Mac and Linux. On Linux it needs the same things as the <a href="#install-linux">Linux download</a>.</p>
+<pre><code>brew install pglockner/tap/plim</code></pre>
+
+  <h3>Cargo</h3>
+  <p>For any system with Rust. This compiles plim on your computer; Linux needs <a href="https://github.com/pglockner/plim#cargo">a few packages</a> first.</p>
+<pre><code>cargo install plim</code></pre>
+
   <h2>Download</h2>
+  <p>For Windows, or if you don't use Homebrew or Rust.</p>
   <p class="fine" id="version" hidden></p>
   <p class="picks" id="picks"><a class="download" data-goatcounter-click="plim-download-github" href="https://github.com/pglockner/plim/releases/latest">Download from GitHub</a></p>
   <p class="fine under" id="which-mac" hidden>Not sure which Mac? Apple menu › About This Mac: a chip named Apple M1 or later is Apple Silicon.</p>
@@ -50,7 +60,7 @@
     <li><a data-goatcounter-click="plim-download-checksums" href="https://github.com/pglockner/plim/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a><span class="file">checksums for all five</span></li>
   </ul>
 
-  <h2>Install</h2>
+  <h2>Set up a download</h2>
   <p>Each download is a folder holding <code>plim</code> (<code>plim.exe</code> on Windows), its license and its README. These commands assume the download is in your Downloads folder.</p>
 
   <h3 id="install-mac">macOS</h3>
@@ -68,7 +78,7 @@ plim song.mp3</code></pre>
 tar -xf <span data-stem="x86_64-unknown-linux-gnu">plim-v*-x86_64-unknown-linux-gnu</span>.tar.gz
 sudo mv <span data-stem="x86_64-unknown-linux-gnu">plim-v*-x86_64-unknown-linux-gnu</span>/plim /usr/local/bin/
 plim song.mp3</code></pre>
-  <p class="fine">On ARM64, use <code>aarch64</code> in place of <code>x86_64</code>. Needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, current Fedora; on older systems, build from source) and the ALSA library, which desktops almost always have (<code>libasound2t64</code> on Ubuntu and Debian, <code>alsa-lib</code> on Fedora; PipeWire and PulseAudio work through it).</p>
+  <p class="fine">On ARM64, use <code>aarch64</code> in place of <code>x86_64</code>. Needs glibc 2.35 or later (Ubuntu 22.04, Debian 12 and newer; on older systems, use Cargo) and the ALSA library, which desktops almost always have (<code>libasound2</code> on Ubuntu and Debian, or <code>libasound2t64</code> on their newer releases; <code>alsa-lib</code> on Fedora; PipeWire and PulseAudio work through it).</p>
 
   <h3 id="install-windows">Windows</h3>
   <p>In PowerShell:</p>
