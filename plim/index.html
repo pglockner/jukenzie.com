@@ -9,7 +9,11 @@
 <meta property="og:title" content="plim">
 <meta property="og:description" content="Play Local Inline Music: a small command-line audio player for macOS, Linux and Windows.">
 <meta property="og:url" content="https://jukenzie.com/plim/">
-<meta property="og:image" content="https://jukenzie.com/jukenzie.jpg">
+<meta property="og:image" content="https://jukenzie.com/plim/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="plim: play a song right in your terminal. Next to the name, a terminal shows the command, the song's cover art, its tags and the progress line.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.png">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
@@ -23,12 +27,16 @@
 
   <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way. It's one small program that decodes MP3, FLAC, Opus and the rest itself, so there's no FFmpeg to install.</p>
 
-  <img class="demo" src="demo.svg" width="780" height="600"
-       alt="A terminal playing an album with plim: cover art, the track title, its tags and a progress line, then the smaller output modes">
+  <figure class="demo">
+    <video src="video.mp4" poster="poster.webp" width="1440" height="1204" controls playsinline preload="metadata"
+           aria-label="In a terminal, someone types “plim coffee-shop.m4a”. The song starts, and its cover art, title and tags appear under the command, with a progress line that counts up. Pressing ? opens a list of plim’s keys under that line, and ? closes it again. Pressing v switches to a smaller view with only the title and the progress line, and v again to one single line. The song plays on all the while. Pressing q stops it, and the prompt is back."></video>
+    <figcaption class="fine">29 seconds, with sound. Music by VelarioMusic, via Pixabay.</figcaption>
+  </figure>
 
   <h2>What it does</h2>
   <ul class="features">
     <li><strong>Just plays files.</strong> No music library to build, no full-screen interface, no background service.</li>
+    <li><strong>Keeps to itself.</strong> It never goes online, never updates itself, and doesn't change your files.</li>
     <li><strong>Inline output.</strong> It prints a few lines and a live progress line, and never takes over the screen or your scrollback. Two smaller modes go down to a single line.</li>
     <li><strong>Album art in the terminal</strong> in Kitty, Ghostty, Rex, iTerm2, WezTerm, Konsole and Sixel terminals, or in a small window of its own.</li>
     <li><strong>Familiar keys:</strong> Space to pause, arrows to seek, <code>&lt;</code> and <code>&gt;</code> for tracks, <code>?</code> for help. Press Ctrl+Z and type <code>bg</code> to keep listening in the background (macOS and Linux).</li>
