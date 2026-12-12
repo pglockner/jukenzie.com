@@ -11,7 +11,7 @@ Plain HTML and CSS, no build step.
 | `matchsticks/privacy/` | Matchsticks' privacy policy, its App Store privacy URL |
 | `radio-globe/` | Sweep Radio's page for testers; its Download button follows the latest release in `pglockner/radio-globe-releases`, so a build needs no edit here, and the line under it shows that release's version and date, read from GitHub in the visitor's browser (hidden if that fails); its "Join the iPhone test" button is TestFlight's public link |
 | `radio-globe/privacy/` | Sweep Radio's privacy policy, the privacy URL for TestFlight and both stores |
-| `plim/` | plim's download page; its version, file links and install commands come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `demo.svg` is a copy of plim's demo animation |
+| `plim/` | plim's download page; its version, file links and the commands for setting up a download come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `demo.svg` is a copy of plim's demo animation |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
 | `style.css` | Styles for every page but Soapcap's |
