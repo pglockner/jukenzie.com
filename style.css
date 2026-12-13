@@ -186,13 +186,16 @@ header div { flex: 1 1 0; }
 /* A small line about the Download button above it sits 8 px below it (14 px collapsed with -6 px). */
 .under { margin-top: -6px; }
 
-/* plim: the Blanket theme (body "home plim"), plus the demo, the download list
+/* plim: the Blanket theme (body "home plim"), plus the video, the download list
    and command blocks. */
 .plim { --code-bg: #fdf9f1; }
 @media (prefers-color-scheme: dark) {
   .plim { --code-bg: #0b1020; }
 }
-.plim .demo { display: block; width: 100%; height: auto; margin: 0 auto; }
+.plim .demo { margin: 0; }
+/* The corners follow the rounded window in the picture, at any size. */
+.plim .demo video { display: block; width: 100%; height: auto; border-radius: 1.8% / 2.15%; }
+.plim .demo figcaption { margin-top: 10px; text-align: center; text-wrap: balance; }
 .plim .features li { margin: 10px 0; }
 .plim h3 {
   font: 600 21px "New York", "Iowan Old Style", Georgia, serif;
