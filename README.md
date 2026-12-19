@@ -9,7 +9,7 @@ Plain HTML and CSS, no build step.
 | `soapcap/` | Soapcap's download page (its own styles; the Download button follows GitHub's latest release, so a release needs no edit here) |
 | `matchsticks/` | Matchsticks' page, which is its App Store support URL |
 | `matchsticks/privacy/` | Matchsticks' privacy policy, its App Store privacy URL |
-| `radio-globe/` | Sweep Radio's page for testers; its Download button follows the latest release in `pglockner/radio-globe-releases`, so a build needs no edit here, and the line under it shows that release's version and date, read from GitHub in the visitor's browser (hidden if that fails); its "Join the iPhone test" button is TestFlight's public link |
+| `radio-globe/` | Sweep Radio's page for testers; its Android button starts an email to support@jukenzie.com asking to join the closed test on Google Play (the sender's Google account is then added to the test's list in Play Console by hand), and its "Join the iPhone test" button is TestFlight's public link |
 | `radio-globe/privacy/` | Sweep Radio's privacy policy, the privacy URL for TestFlight and both stores |
 | `plim/` | plim's download page; its version, file links and the commands for setting up a download come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `video.mp4` is the video at the top, 29 seconds with sound (music by VelarioMusic, via Pixabay), `poster.webp` its still, and `preview.png` the picture for shared links |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
