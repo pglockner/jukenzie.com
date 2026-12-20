@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Passage</title>
+<meta name="description" content="A small first-person wireframe maze game in the style of an Apple II: eight rooms with angled walls, wind and sunken channels.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Passage">
+<meta property="og:description" content="A small first-person wireframe maze game in the style of an Apple II: eight rooms with angled walls, wind and sunken channels.">
+<meta property="og:url" content="https://jukenzie.com/passage/">
+<meta property="og:image" content="https://jukenzie.com/passage/preview.webp">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
 <style>
   :root {
     --phosphor: #3dff3d;
@@ -147,6 +156,12 @@
     font-size: clamp(9.5px, 1.28vw, 12.5px);
     color: var(--phosphor-dim);
     letter-spacing: 0.06em;
+  }
+
+  .hud-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .hud-controls button {
@@ -332,6 +347,195 @@
     .touch-pad {
       display: flex;
     }
+
+    /* Hide touch controls while the title or completion card is open */
+    .viewport-wrap:has(#titleOverlay:not(.hidden)) .touch-pad,
+    .viewport-wrap:has(#completeOverlay:not(.hidden)) .touch-pad {
+      display: none;
+    }
+
+    /* Hide keyboard hints on touch screens so every HUD button fits cleanly */
+    .kb-hint {
+      display: none;
+    }
+
+    .hud-controls {
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .hud-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .hud-controls button {
+      padding: 4px 4px;
+      min-height: 28px;
+      color: var(--phosphor);
+    }
+
+    /* Keep overlays compact so nothing clips on short phone viewports */
+    .overlay-card {
+      padding: 8px;
+    }
+
+    .card-box {
+      padding: 12px 14px;
+      width: 96%;
+    }
+
+    .title-main {
+      font-size: clamp(22px, 6vw, 32px);
+      margin-bottom: 4px;
+    }
+
+    .title-sub {
+      font-size: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-copy {
+      font-size: 11px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .term-btn {
+      font-size: 12px;
+      padding: 7px 14px;
+    }
+
+    .room-pills {
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .room-pill {
+      font-size: 10px;
+      padding: 3px 6px;
+    }
+  }
+
+  /* Phone portrait: taller viewport and thumb deck parked below the monitor */
+  @media (pointer: coarse) and (orientation: portrait) {
+    html, body {
+      justify-content: flex-start;
+      padding-top: 18px;
+    }
+
+    .monitor {
+      width: 96vw;
+      height: min(62vh, 460px);
+    }
+
+    .home-link {
+      width: 96vw;
+    }
+
+    .touch-pad {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom, 22px));
+      left: 16px;
+      right: 16px;
+      align-items: flex-end;
+    }
+
+    .pad-cluster {
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+    }
+
+    .pad-turn {
+      grid-template-columns: repeat(2, 58px) !important;
+      grid-template-rows: 52px !important;
+    }
+
+    .pad-btn {
+      background: rgba(0, 0, 0, 0.9);
+      font-size: 18px;
+    }
+  }
+
+  /* Phone landscape: compact translucent controls hugging the bottom corners */
+  @media (pointer: coarse) and (orientation: landscape) {
+    .monitor {
+      width: min(98vw, calc(89vh * 4 / 3));
+      height: min(89vh, calc(98vw * 3 / 4));
+    }
+
+    .home-link {
+      width: min(98vw, calc(89vh * 4 / 3));
+    }
+
+    .text-window {
+      padding: 5px 10px 6px;
+      gap: 2px;
+      font-size: 12px;
+    }
+
+    .hud-controls {
+      font-size: 10.5px;
+    }
+
+    .card-box {
+      padding: 10px 14px;
+    }
+
+    .card-copy {
+      font-size: 10px;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .term-btn {
+      font-size: 11px;
+      padding: 5px 12px;
+    }
+
+    .room-pills {
+      margin-top: 8px;
+      gap: 4px;
+    }
+
+    .room-pill {
+      font-size: 9px;
+      padding: 2px 5px;
+    }
+
+    .touch-pad {
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+    }
+
+    .pad-cluster {
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 3px;
+    }
+
+    .pad-turn {
+      grid-template-columns: repeat(2, 42px) !important;
+      grid-template-rows: 36px !important;
+    }
+
+    .pad-btn {
+      background: rgba(0, 0, 0, 0.42);
+      border-color: rgba(27, 140, 27, 0.72);
+      font-size: 14px;
+    }
+  }
+
+  /* Narrow desktop windows: allow controls row to wrap instead of clipping */
+  @media (max-width: 620px) {
+    .hud-controls {
+      flex-wrap: wrap;
+      white-space: normal;
+      row-gap: 4px;
+    }
   }
 
   .pad-cluster {
@@ -433,7 +637,7 @@
         <button class="pad-btn" data-key="KeyS">▼</button>
         <button class="pad-btn" data-key="KeyE">▻</button>
       </div>
-      <div class="pad-cluster" style="grid-template-columns: repeat(2, 50px); grid-template-rows: 44px; align-self: end;">
+      <div class="pad-cluster pad-turn" style="grid-template-columns: repeat(2, 50px); grid-template-rows: 44px; align-self: end;">
         <button class="pad-btn" data-key="ArrowLeft">↺</button>
         <button class="pad-btn" data-key="ArrowRight">↻</button>
       </div>
@@ -455,8 +659,8 @@
       </div>
     </div>
     <div class="hud-row hud-controls">
-      <span>ARROWS/WASD MOVE &middot; Q/E STRAFE &middot; DRAG LOOK</span>
-      <span>
+      <span class="kb-hint">ARROWS/WASD MOVE &middot; Q/E STRAFE &middot; DRAG LOOK</span>
+      <span class="hud-actions">
         <button id="btnMap" title="Toggle wireframe schematic">[M] MAP</button>
         <button id="btnReset" title="Restart room">[R] RST</button>
         <button id="btnSound" class="active" title="Toggle sound (V)">[V] SND:ON</button>
