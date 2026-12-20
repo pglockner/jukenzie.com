@@ -202,6 +202,7 @@ renderer.domElement.addEventListener('webglcontextlost', event => {
 });
 
 pose(0);
+document.querySelectorAll('button, input').forEach(control => control.disabled = false);
 updateControls();
 new ResizeObserver(resize).observe(stage);
 resize();

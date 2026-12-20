@@ -43,6 +43,7 @@ footer { gap: 16px; color: #8a7f8b; padding-top: 18px; font-size: 9px; letter-sp
 .notice { font-size: 12px; color: #a02d49; margin: 8px 0 0; }
 .notice:empty { display: none; }
 #error { position: absolute; inset: 30% 10% auto; padding: 24px; background: #fff; color: #8c2440; border-radius: 6px; line-height: 1.7; }
+.noscript-viewer { position: absolute; inset: 34% 12% auto; margin: 0; padding: 20px 24px; background: #fff; color: #3a303f; border-radius: 6px; font-size: 14px; line-height: 1.6; text-align: center; }
 @media (max-width: 650px) {
   main { padding: 22px 18px; }
   header > .eyebrow { font-size: 8px; letter-spacing: 1px; }

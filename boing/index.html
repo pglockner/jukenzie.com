@@ -10,10 +10,11 @@
   <meta property="og:title" content="Boing — a Three.js study">
   <meta property="og:description" content="The Amiga Boing ball reimagined as a real-time 3D scene in Three.js.">
   <meta property="og:url" content="https://jukenzie.com/boing/">
-  <meta property="og:image" content="https://jukenzie.com/boing/preview.webp">
+  <meta property="og:image" content="https://jukenzie.com/boing/preview.jpg">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="apple-touch-icon" href="../icon.png">
   <link rel="stylesheet" href="./style.css">
+  <noscript><style>.stage-label{display:none}</style></noscript>
   <script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
 </head>
 <body>
@@ -29,27 +30,27 @@
     </section>
     <section class="viewer" aria-label="Interactive Three.js Amiga Boing preview">
       <div id="stage" role="img" aria-label="A rotating red-and-white checkered sphere bouncing in front of a purple grid, with soft shadows."></div>
-      <div class="stage-label"><span class="live-dot"></span><span id="state-label">LIVE RENDER</span></div>
+      <div class="stage-label"><span class="live-dot"></span><span id="state-label">LOADING…</span></div>
       <div class="stage-caption">01 / CHECKER SPHERE<span>ORTHOGRAPHIC STUDY</span></div>
+      <noscript><p class="noscript-viewer">This 3D scene needs JavaScript and a browser with WebGL 2 support.</p></noscript>
       <div id="error" role="alert" hidden></div>
     </section>
     <div class="toolbar" aria-label="Preview controls">
       <div class="controls">
-        <button id="pause" type="button" aria-pressed="false">Pause motion</button>
-        <button id="reset" type="button">Reset view</button>
-        <label class="toggle"><input id="scanlines" type="checkbox"> Scanlines</label>
+        <button id="pause" type="button" aria-pressed="false" disabled>Pause motion</button>
+        <button id="reset" type="button" disabled>Reset view</button>
+        <label class="toggle"><input id="scanlines" type="checkbox" disabled> Scanlines</label>
       </div>
-      <button id="save" class="quiet" type="button">Save image <span aria-hidden="true">↗</span></button>
+      <button id="save" class="quiet" type="button" disabled>Save image <span aria-hidden="true">↗</span></button>
     </div>
     <p id="notice" class="notice" role="status"></p>
     <footer><span>REAL GEOMETRY. PROCEDURAL TEXTURE. NO IMAGE GENERATION.</span><span>THREE.JS <span class="accent">/</span> VISUAL CONCEPT</span></footer>
     <p class="fine-print">A visual reinterpretation, not a pixel-exact port. No audio or original Amiga assets. Motion starts paused if your device requests reduced motion. Inspired by Thomas Runge's <a href="https://github.com/thomasrunge/boing">Boing in Python</a>.</p>
   </main>
-  <noscript><p>This preview needs JavaScript and a browser with WebGL 2 support.</p></noscript>
   <script type="module">
     import('./main.js').catch(error => {
       document.querySelector('#error').hidden = false;
-      document.querySelector('#error').textContent = 'The 3D preview could not start. Serve this folder over HTTP and use a WebGL 2-capable browser. ' + error.message;
+      document.querySelector('#error').textContent = 'The 3D scene could not start in this browser. It needs WebGL 2 support.';
       document.querySelector('#state-label').textContent = 'RENDER UNAVAILABLE';
       document.querySelectorAll('button, input').forEach(control => control.disabled = true);
       console.error(error);
