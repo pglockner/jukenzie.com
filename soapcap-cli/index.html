@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soapcap for the terminal · Jukenzie</title>
+<meta name="description" content="On-device telehealth transcription and local SOAP, DAP or BIRP note drafting from the command line on macOS 26 (Apple silicon).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soapcap for the terminal">
+<meta property="og:description" content="On-device telehealth transcription and local SOAP, DAP or BIRP note drafting from the command line on macOS 26 (Apple silicon).">
+<meta property="og:url" content="https://jukenzie.com/soapcap-cli/">
+<meta property="og:image" content="https://jukenzie.com/soapcap/icon.png">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+<script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
+</head>
+<body class="home plim soapcap-cli">
+<main>
+  <nav class="site-nav" aria-label="Site"><a href="../"><span aria-hidden="true">←</span> Jukenzie</a></nav>
+  <h1>Soapcap for the terminal</h1>
+  <p class="tagline">On-device telehealth transcripts and drafted notes, from the command line</p>
+
+  <p class="lead">Captures a speaker-attributed transcript of a telehealth session on a Mac using Apple's on-device speech recognition — no cloud, no Whisper download, no virtual audio devices, and by default nothing written to disk. Then <code>soapcap note</code> drafts a SOAP, DAP or BIRP note with a local model. Looking for a regular Mac app instead? See <a href="../soapcap/">Soapcap</a>.</p>
+
+  <h2>Before first use</h2>
+  <p><strong>If you are a therapist, read the README's <a href="https://github.com/pglockner/soapcap#legal--read-before-first-use">legal section</a> before using it with real sessions.</strong> This is a personal project, not a clinical product: it has not been reviewed by a clinician, security auditor or compliance professional, and carries no certification or warranty.</p>
+  <ul class="features">
+    <li>Recording a therapy session requires the client's informed consent (many US states are all-party-consent jurisdictions).</li>
+    <li><code>soapcap deidentify</code> is a best-effort local pass, not certified HIPAA Safe Harbor de-identification; its output remains confidential clinical material and must be reviewed before being sent anywhere.</li>
+    <li>Read every drafted note before it goes near a chart — small local models can invent detail or miss what was said, especially in the Objective section.</li>
+    <li>Known limitation: FaceTime's remote-party audio does not reach ScreenCaptureKit capture, so FaceTime records only your microphone. Zoom, Meet, Teams and Doxy.me are not affected.</li>
+  </ul>
+
+  <h2>What it needs</h2>
+  <ul class="features">
+    <li><strong>macOS 26 (Tahoe) or newer, Apple silicon.</strong> Required — <code>yap</code> hard-fails on older macOS versions or Intel Macs.</li>
+    <li><strong>Homebrew</strong> (and optional <code>gum</code> and <code>fzf</code> for nicer prompts and file picking).</li>
+    <li><strong>For <code>note</code> (optional):</strong> Xcode Command Line Tools, about 5 GB of disk and about 6.5 GB of free memory for the default Gemma 4 E4B model. The optional Bonsai model needs a 16 GB+ Mac and about 6 GB of disk.</li>
+    <li><strong>Headphones are recommended</strong> to avoid speaker echo in the mic track, though <code>live</code> runs a dedupe pass by default.</li>
+  </ul>
+
+  <h2>What it does</h2>
+  <ul class="features">
+    <li><strong><code>soapcap session</code></strong> guides you through capture, optional de-identification, note drafting (SOAP, DAP or BIRP) and copying to the clipboard on the terminal's alternate screen buffer.</li>
+    <li><strong><code>soapcap live</code></strong> captures system audio and your microphone live with no audio file created; press <code>p</code> or Space to pause, <code>q</code> to stop.</li>
+    <li><strong><code>soapcap deidentify</code></strong> (optional) runs an on-device PII detection model to replace detected names and identifiers with consistent placeholders.</li>
+    <li><strong><code>soapcap note</code></strong> drafts a SOAP, DAP or BIRP note with a local model (default Gemma 4 E4B, or optional Bonsai) on soapcap's own local llama-server.</li>
+    <li><strong><code>soapcap transcribe</code></strong> transcribes an existing audio file (single track, no speaker separation).</li>
+    <li><strong>Retention:</strong> with no flags, temporary files are cleaned up on normal exits, Ctrl-C, <code>kill</code> or a closed window. Use <code>--out</code> or <code>--keep-json</code> only when you want files saved (they hold PHI and are yours to delete). Terminal scrollback and the clipboard also hold output until cleared.</li>
+  </ul>
+
+  <h2>Install</h2>
+<pre><code>git -c http.sslBackend=secure-transport clone https://github.com/pglockner/soapcap.git
+cd soapcap
+./install.sh</code></pre>
+  <p class="fine">Grant Microphone and Screen Recording permissions to your terminal app in System Settings → Privacy &amp; Security, restart the terminal, and run <code>soapcap doctor</code> to check your setup. You can also download the ZIP from GitHub instead of cloning.</p>
+
+  <h2>Source</h2>
+  <p>Soapcap for the terminal is open source under the repo's license. The full README (including retention, legal notes, troubleshooting, development tests and credits) is on <a href="https://github.com/pglockner/soapcap">GitHub</a>.</p>
+
+  <footer>
+    Questions: <a href="mailto:support@jukenzie.com?subject=Soapcap%20for%20the%20terminal">support@jukenzie.com</a><br>
+    © 2026 Jukenzie · <a href="../">jukenzie.com</a>
+  </footer>
+</main>
+</body>
+</html>
