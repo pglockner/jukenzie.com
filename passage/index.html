@@ -1953,7 +1953,15 @@
       ctx.stroke();
     };
 
-    traverseBSP(bsp, cx, cz, drawWall);
+    // Draw exit walls whole before the sorted pass so a BSP split never overwrites
+    // half the EXIT sign or diamond; interior walls still draw over them in front.
+    for (let i = 0; i < room.walls.length; i++) {
+      const s = room.walls[i];
+      if (s.kind === 'exit') drawWall(s);
+    }
+    traverseBSP(bsp, cx, cz, (s) => {
+      if (s.kind !== 'exit') drawWall(s);
+    });
 
     // 6. Wind streaks & drifting dust dots (culled in wind shadow / lee & behind walls!)
     if (wind && wind.mag > 0.05) {
