@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jukenzie</title>
+<meta name="description" content="Jukenzie is a small software development concern: apps and tools for iPhone, iPad, Android, the Mac and the terminal, plus small web games.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jukenzie">
+<meta property="og:description" content="Small software, made with care: apps and tools for iPhone, iPad, Android, the Mac and the terminal.">
+<meta property="og:url" content="https://jukenzie.com/">
+<meta property="og:image" content="https://jukenzie.com/jukenzie.jpg">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home home-b">
+<nav class="mock-switch" aria-label="Mockup version">
+  <span>Mockup</span>
+  <a href="index.html">A</a>
+  <a href="index-b.html" aria-current="page">B</a>
+</nav>
+<main>
+  <img class="portrait" src="jukenzie.jpg" width="480" height="640"
+       alt="Jukenzie, a white dog with tan patches, curled up on a blue blanket">
+  <h1>Jukenzie</h1>
+  <p class="tagline">Small software, made with care</p>
+
+  <p class="lead">Jukenzie is a small software development concern: a handful of apps and tools for iPhone, iPad, Android, the Mac and the terminal, each built to do one thing well.</p>
+
+  <section class="home-section ledger-row" id="phone" aria-labelledby="heading-phone">
+    <div class="ledger-rail">
+      <h2 id="heading-phone">Phone and tablet</h2>
+      <p class="ledger-note">Apps for iPhone, iPad and Android.</p>
+    </div>
+    <ul class="ledger-list">
+      <li>
+        <div class="item-head">
+          <img class="app-icon" src="matchsticks/icon.png" width="56" height="56" alt="">
+          <div class="item-body">
+            <a class="item-title" href="matchsticks/">Matchsticks</a>
+            <span class="item-where">iPhone and iPad</span>
+            <p class="item-desc">A matchstick puzzle game: move a stick, make the shape. Free on the <a href="https://apps.apple.com/app/id6821183005">App&nbsp;Store</a>.</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="item-head">
+          <img class="app-icon" src="radio-globe/icon.png" width="56" height="56" alt="">
+          <div class="item-body">
+            <a class="item-title" href="radio-globe/">Sweep Radio</a>
+            <span class="item-where">Android and iPhone, in testing</span>
+            <p class="item-desc">Live radio from around the world, on a globe.</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="home-section ledger-row" id="desktop" aria-labelledby="heading-desktop">
+    <div class="ledger-rail">
+      <h2 id="heading-desktop">Desktop</h2>
+      <p class="ledger-note">Software that runs right on your Mac.</p>
+    </div>
+    <ul class="ledger-list">
+      <li>
+        <div class="item-head">
+          <img class="app-icon" src="soapcap/icon.png" width="56" height="56" alt="">
+          <div class="item-body">
+            <a class="item-title" href="soapcap/">Soapcap</a>
+            <span class="item-where">Mac app</span>
+            <p class="item-desc">Turns a telehealth session into a transcript and a drafted SOAP, DAP or BIRP note, entirely on the Mac.</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="home-section ledger-row" id="terminal" aria-labelledby="heading-terminal">
+    <div class="ledger-rail">
+      <h2 id="heading-terminal">For the terminal</h2>
+      <p class="ledger-note">Command-line tools and open-source projects on GitHub.</p>
+    </div>
+    <ul class="ledger-terminal">
+      <li>
+        <a class="item-title" href="plim/">plim</a>
+        <span class="item-where">Mac, Linux and Windows</span>
+        <p class="item-desc">Plays music files right in the terminal, inline, with album art and no FFmpeg.</p>
+      </li>
+      <li>
+        <a class="item-title" href="scry/">Scry</a>
+        <span class="item-where">macOS, Linux and WSL</span>
+        <p class="item-desc">Like cat, but picks a nicer viewer by file extension.</p>
+      </li>
+      <li>
+        <a class="item-title" href="https://github.com/pglockner/ghostty-bg">ghostty-bg</a>
+        <span class="item-where">GitHub</span>
+        <p class="item-desc">Switches Ghostty's background between images, gradients and animated scenes.</p>
+      </li>
+      <li>
+        <a class="item-title" href="https://github.com/pglockner/soapcap">Soapcap for the terminal</a>
+        <span class="item-where">macOS · command line · GitHub</span>
+        <p class="item-desc">On-device telehealth transcription and local note drafting from the command line.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="home-section ledger-row" id="diversions" aria-labelledby="heading-diversions">
+    <div class="ledger-rail">
+      <h2 id="heading-diversions">Diversions</h2>
+      <p class="ledger-note">More games, toys and tiny tools later.</p>
+    </div>
+    <div class="ledger-diversion">
+      <a class="diversion-shot" href="passage/" aria-label="Play Passage">
+        <img src="passage/preview.webp" width="960" height="722"
+             alt="A green wireframe hallway in Passage leading toward an exit door marked with a diamond">
+      </a>
+      <div>
+        <a class="item-title" href="passage/">Passage</a>
+        <span class="item-where">Web game · play in the browser</span>
+        <p class="item-desc">A small first-person wireframe maze game in the style of an Apple II: eight rooms with angled walls, wind and sunken channels.</p>
+        <a class="play-link" href="passage/">Play Passage <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Questions: <a href="mailto:support@jukenzie.com">support@jukenzie.com</a>
+  </footer>
+</main>
+</body>
+</html>
