@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ef">
+  <title>Boing — a Three.js study</title>
+  <meta name="description" content="The Amiga Boing ball reimagined as a real-time 3D scene in Three.js.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Boing — a Three.js study">
+  <meta property="og:description" content="The Amiga Boing ball reimagined as a real-time 3D scene in Three.js.">
+  <meta property="og:url" content="https://jukenzie.com/boing/">
+  <meta property="og:image" content="https://jukenzie.com/boing/preview.webp">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="../icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
+</head>
+<body>
+  <main>
+    <nav class="site-nav" aria-label="Site"><a href="../"><span aria-hidden="true">←</span> Jukenzie</a></nav>
+    <header>
+      <div class="wordmark"><span class="mark" aria-hidden="true"></span> BOING<span class="edition"> / 001</span></div>
+      <span class="eyebrow">RETRO STUDIES · WEBGL</span>
+    </header>
+    <section class="intro">
+      <div><p class="eyebrow accent">1984, MEET THE BROWSER.</p><h1>An old bounce.<br>A new dimension.</h1></div>
+      <p class="description">The Amiga classic, reimagined as a real 3D scene. The same red, white, and purple—just a little more depth.</p>
+    </section>
+    <section class="viewer" aria-label="Interactive Three.js Amiga Boing preview">
+      <div id="stage" role="img" aria-label="A rotating red-and-white checkered sphere bouncing in front of a purple grid, with soft shadows."></div>
+      <div class="stage-label"><span class="live-dot"></span><span id="state-label">LIVE RENDER</span></div>
+      <div class="stage-caption">01 / CHECKER SPHERE<span>ORTHOGRAPHIC STUDY</span></div>
+      <div id="error" role="alert" hidden></div>
+    </section>
+    <div class="toolbar" aria-label="Preview controls">
+      <div class="controls">
+        <button id="pause" type="button" aria-pressed="false">Pause motion</button>
+        <button id="reset" type="button">Reset view</button>
+        <label class="toggle"><input id="scanlines" type="checkbox"> Scanlines</label>
+      </div>
+      <button id="save" class="quiet" type="button">Save image <span aria-hidden="true">↗</span></button>
+    </div>
+    <p id="notice" class="notice" role="status"></p>
+    <footer><span>REAL GEOMETRY. PROCEDURAL TEXTURE. NO IMAGE GENERATION.</span><span>THREE.JS <span class="accent">/</span> VISUAL CONCEPT</span></footer>
+    <p class="fine-print">A visual reinterpretation, not a pixel-exact port. No audio or original Amiga assets. Motion starts paused if your device requests reduced motion. Inspired by Thomas Runge's <a href="https://github.com/thomasrunge/boing">Boing in Python</a>.</p>
+  </main>
+  <noscript><p>This preview needs JavaScript and a browser with WebGL 2 support.</p></noscript>
+  <script type="module">
+    import('./main.js').catch(error => {
+      document.querySelector('#error').hidden = false;
+      document.querySelector('#error').textContent = 'The 3D preview could not start. Serve this folder over HTTP and use a WebGL 2-capable browser. ' + error.message;
+      document.querySelector('#state-label').textContent = 'RENDER UNAVAILABLE';
+      document.querySelectorAll('button, input').forEach(control => control.disabled = true);
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
