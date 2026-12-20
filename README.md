@@ -12,11 +12,11 @@ Plain HTML and CSS, no build step.
 | `radio-globe/` | Sweep Radio's page for testers; its Android button starts an email to support@jukenzie.com asking to join the closed test on Google Play (the sender's Google account is then added to the test's list in Play Console by hand), and its "Join the iPhone test" button is TestFlight's public link |
 | `radio-globe/privacy/` | Sweep Radio's privacy policy, the privacy URL for TestFlight and both stores |
 | `plim/` | plim's download page; its version, file links and the commands for setting up a download come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `video.mp4` is the video at the top, 29 seconds with sound (music by VelarioMusic, via Pixabay), `poster.webp` its still, and `preview.png` the picture for shared links |
-| `scry/` | scry's page: overview, examples, install instructions, and a silent demo video (`demo.mp4` + `poster.webp`, converted from the repo's demo GIF) |
-| `ghostty-bg/` | ghostty-bg's page: overview, WebP screenshots (`jellyfish.webp`, `picker.webp`, `orchid.webp`, `lake.webp`, `hearth.webp`), install instructions and examples |
+| `scry/` | scry's page: overview, examples, install instructions, and a silent demo video (`demo.mp4` + `poster.webp`, converted from the repo's demo GIF; `preview.jpg` for shared links) |
+| `ghostty-bg/` | ghostty-bg's page: overview, WebP screenshots (`jellyfish.webp`, `picker.webp`, `orchid.webp`, `lake.webp`, `hearth.webp`; `preview.jpg` for shared links), install instructions and examples |
 | `soapcap-cli/` | Soapcap for the terminal's page: requirements, legal notice pointer, overview, install instructions, and a link to the Mac app at `soapcap/` |
-| `passage/` | Passage, a small green-on-black wireframe maze game in a single HTML file (its own styles), plus `preview.webp` for the home page and shared links |
-| `boing/` | Boing, a real-time 3D Amiga Boing ball study using vendored Three.js (`vendor/three/`, with its license), plus `preview.webp` for the home page and shared links |
+| `passage/` | Passage, a small green-on-black wireframe maze game in a single HTML file (its own styles), plus `preview.webp` for the home page and `preview.png` for shared links |
+| `boing/` | Boing, a real-time 3D Amiga Boing ball study using vendored Three.js (`vendor/three/`, with its license), plus `preview.webp` for the home page and `preview.jpg` for shared links |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
 | `style.css` | Styles for every page except Soapcap, Passage and Boing |
