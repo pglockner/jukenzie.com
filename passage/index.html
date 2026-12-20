@@ -390,6 +390,7 @@
     .monitor {
       width: 96vw;
       height: min(68vh, 460px);
+      height: min(68svh, 460px);
     }
 
     .home-link {
@@ -464,7 +465,7 @@
   /* Very small portrait phones (e.g. 320x568) */
   @media (pointer: coarse) and (orientation: portrait) and (max-width: 340px) {
     html, body { padding-top: 8px; }
-    .monitor { height: min(68vh, 390px); }
+    .monitor { height: min(68vh, 390px); height: min(68svh, 390px); }
     .overlay-card { padding: 4px; }
     .card-box { padding: 8px 10px; width: 97%; }
     .title-main { font-size: 20px; margin-bottom: 2px; }
