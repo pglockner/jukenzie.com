@@ -4,22 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jukenzie</title>
-<meta name="description" content="Jukenzie is a small software development concern: apps and tools for iPhone, iPad, Android, the Mac and the terminal, plus small web games.">
+<meta name="description" content="Jukenzie is a small software development concern: Matchsticks, Sweep Radio, Soapcap, plim, scry, ghostty-bg, Soapcap for the terminal, Passage and Boing.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jukenzie">
-<meta property="og:description" content="Small software, made with care: apps and tools for iPhone, iPad, Android, the Mac and the terminal.">
+<meta property="og:description" content="Small software, made with care: apps and tools for iPhone, iPad, Android, the Mac and the terminal, plus small web games.">
 <meta property="og:url" content="https://jukenzie.com/">
 <meta property="og:image" content="https://jukenzie.com/jukenzie.jpg">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
 </head>
-<body class="home home-a">
-<nav class="mock-switch" aria-label="Mockup version">
-  <span>Mockup</span>
-  <a href="index.html" aria-current="page">A</a>
-  <a href="index-b.html">B</a>
-</nav>
+<body class="home home-sections">
 <main>
   <img class="portrait" src="jukenzie.jpg" width="480" height="640"
        alt="Jukenzie, a white dog with tan patches, curled up on a blue blanket">
@@ -86,18 +82,18 @@
         <p class="item-desc">Plays music files right in the terminal, inline, with album art and no FFmpeg.</p>
       </li>
       <li>
-        <a class="item-title" href="scry/">Scry</a>
+        <a class="item-title" href="scry/">scry</a>
         <span class="item-where">macOS, Linux and WSL</span>
         <p class="item-desc">Like cat, but picks a nicer viewer by file extension.</p>
       </li>
       <li>
-        <a class="item-title" href="https://github.com/pglockner/ghostty-bg">ghostty-bg</a>
-        <span class="item-where">GitHub</span>
+        <a class="item-title" href="ghostty-bg/">ghostty-bg</a>
+        <span class="item-where">macOS and Linux</span>
         <p class="item-desc">Switches Ghostty's background between images, gradients and animated scenes.</p>
       </li>
       <li>
-        <a class="item-title" href="https://github.com/pglockner/soapcap">Soapcap for the terminal</a>
-        <span class="item-where">macOS · command line · GitHub</span>
+        <a class="item-title" href="soapcap-cli/">Soapcap for the terminal</a>
+        <span class="item-where">macOS 26, Apple silicon</span>
         <p class="item-desc">On-device telehealth transcription and local note drafting from the command line.</p>
       </li>
     </ul>
@@ -105,18 +101,78 @@
 
   <section class="home-section" id="diversions" aria-labelledby="heading-diversions">
     <h2 id="heading-diversions">Diversions</h2>
-    <div class="diversion-feature">
-      <a class="diversion-shot" href="passage/" aria-label="Play Passage">
-        <img src="passage/preview.webp" width="960" height="722"
-             alt="A green wireframe hallway in Passage leading toward an exit door marked with a diamond">
-      </a>
-      <div>
-        <a class="item-title" href="passage/">Passage</a>
-        <span class="item-where">Web game · play in the browser</span>
-        <p class="item-desc">A small first-person wireframe maze game in the style of an Apple II: eight rooms with angled walls, wind and sunken channels.</p>
-        <a class="play-link" href="passage/">Play Passage <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
+    <ul class="diversions-grid">
+      <li>
+        <a class="diversion-shot passage-shot" href="passage/" aria-label="Play Passage">
+          <img src="passage/preview.webp" width="960" height="722"
+               alt="A green wireframe hallway in Passage leading toward an exit door marked with a diamond">
+        </a>
+        <div class="diversion-body">
+          <a class="item-title" href="passage/">Passage</a>
+          <span class="item-where">Web game · play in the browser</span>
+          <p class="item-desc">A small first-person wireframe maze game based on &ldquo;a very old Apple II game that I played exactly once.&rdquo;</p>
+          <a class="play-link" href="passage/">Play Passage <span aria-hidden="true">→</span></a>
+        </div>
+        <details class="prompt-box">
+          <summary>See the prompt</summary>
+          <div class="prompt-content">
+            <p class="prompt-meta">One prompt and two small fixes.</p>
+            <p class="prompt-label">Prompt</p>
+            <blockquote>
+              <p>Can you create a one-shot html-based game. It is based on a very old Apple ][ game that I played exactly once. It was almost a technical demo:</p>
+              <ul>
+                <li>monochrome, green-on-black</li>
+                <li>first person perspective</li>
+                <li>goal: start at one end of a room and make your way to the exit door somewhere else in the room</li>
+                <li>challenge: room has walls between start and exit. In some rooms they are a maze. Other rooms have fewer walls, set at angles or scattered about.</li>
+                <li>challenge: some rooms have wind, shown by lines and dots blowing past, that serve as obstacles</li>
+                <li>challenge: some rooms have a channel that needs to be navigated around</li>
+                <li>sound effects are minimal, no music. Mostly just walking sounds, wind sounds</li>
+                <li>no enemies that I can remember.</li>
+              </ul>
+            </blockquote>
+            <p class="prompt-label">Follow-up</p>
+            <blockquote>
+              <p>fantastic! Really fun one-shot project! A couple of notes: the wind lines pass through walls where there should be protection from wind (lee), I'd cull them in those places.</p>
+              <p>Second, level 7 has an exit door near the entrance but the actual exit is farther back in the room and only has the floor markings in front of it.</p>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+      <li>
+        <a class="diversion-shot" href="boing/" aria-label="Open Boing">
+          <img src="boing/preview.webp" width="960" height="720"
+               alt="A red-and-white checkered sphere bouncing in front of a purple grid with soft shadows">
+        </a>
+        <div class="diversion-body">
+          <a class="item-title" href="boing/">Boing</a>
+          <span class="item-where">Web toy · Three.js in 3D</span>
+          <p class="item-desc">The bouncing Amiga ball, reimagined as a real 3D scene with procedural shading and soft shadows.</p>
+          <a class="play-link" href="boing/">Open Boing <span aria-hidden="true">→</span></a>
+        </div>
+        <details class="prompt-box">
+          <summary>See the prompt</summary>
+          <div class="prompt-content">
+            <p class="prompt-label">Prompt 1</p>
+            <blockquote>
+              <p>Can you look at this project (Amiga Boing): <a href="https://github.com/thomasrunge/boing">https://github.com/thomasrunge/boing</a> , and tell me if it would be hard to re-implement into X3D or other html or web-native format?</p>
+            </blockquote>
+            <p class="prompt-label">Prompt 4</p>
+            <blockquote>
+              <p>can you use AI image generation to create what you would believe the three.js rendered version would look like?</p>
+            </blockquote>
+            <p class="prompt-label">Answer</p>
+            <blockquote>
+              <p>I don't have an AI image-generation tool available in this session. [&hellip;] I can instead build an actual Three.js visual mockup [&hellip;] Would you like me to do that?</p>
+            </blockquote>
+            <p class="prompt-label">Prompt 5</p>
+            <blockquote>
+              <p>sure!</p>
+            </blockquote>
+          </div>
+        </details>
+      </li>
+    </ul>
     <p class="more-soon">More games, toys and tiny tools later.</p>
   </section>
 
