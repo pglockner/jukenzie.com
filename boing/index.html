@@ -50,7 +50,9 @@
   <script type="module">
     import('./main.js').catch(error => {
       document.querySelector('#error').hidden = false;
-      document.querySelector('#error').textContent = 'The 3D scene could not start in this browser. It needs WebGL 2 support.';
+      document.querySelector('#error').textContent = error && error.name === 'TypeError'
+        ? 'A file for the 3D scene could not be loaded. Please reload the page.'
+        : 'The 3D scene could not start in this browser. It needs WebGL 2 support.';
       document.querySelector('#state-label').textContent = 'RENDER UNAVAILABLE';
       document.querySelectorAll('button, input').forEach(control => control.disabled = true);
       console.error(error);
