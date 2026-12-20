@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scry · Jukenzie</title>
+<meta name="description" content="One command to look at any file from the terminal: markdown, images, 3D models, CSV tables, documents and code. Pure bash for macOS, Linux and WSL.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="scry">
+<meta property="og:description" content="One command to look at any file from the terminal. Pure bash for macOS, Linux and WSL.">
+<meta property="og:url" content="https://jukenzie.com/scry/">
+<meta property="og:image" content="https://jukenzie.com/scry/poster.webp">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="home plim scry">
+<main>
+  <nav class="site-nav" aria-label="Site"><a href="../"><span aria-hidden="true">←</span> Jukenzie</a></nav>
+  <h1>scry</h1>
+  <p class="tagline">One command to look at any file from the terminal</p>
+
+  <p class="lead">Like <code>cat</code>, but it knows what the file is: markdown comes out rendered, images and 3D models are drawn right in the terminal, a CSV opens as a real table, and code is syntax-highlighted. Pure bash for macOS, Linux and WSL.</p>
+
+  <figure class="demo">
+    <video src="demo.mp4" poster="poster.webp" width="1100" height="778" controls loop muted playsinline preload="metadata"
+           aria-label="scry rendering markdown, an image, a 3D model, a CSV and Python code, then browsing them all with live previews in scry --fzf"></video>
+    <figcaption class="fine">46 seconds, no sound. Markdown, image, 3D model, CSV, Python and <code>scry --fzf</code>.</figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <ul class="features">
+    <li><strong>Nothing to remember.</strong> One command for every file; scry picks the viewer by extension.</li>
+    <li><strong>Never a mystery.</strong> If a viewer isn't installed, scry prints an error saying what to install instead of silently falling back. Like <code>cat</code>, one bad file doesn't stop the rest.</li>
+    <li><strong>Install only what you use.</strong> Every viewer is optional, and <code>scry --doctor</code> shows which ones you have and how to install the rest.</li>
+    <li><strong>Extra modes when you need them.</strong> <code>-f</code> opens a fuller windowed view (Quick Look on macOS, the default app on Linux), <code>-e</code> opens easy-to-edit files in your editor or viewer, <code>-A</code> shows tabs, spaces and line endings, and <code>-t EXT</code> picks a viewer for stdin or extensionless files.</li>
+    <li><strong>Live file browser.</strong> <code>scry --fzf</code> browses a folder with live previews using <code>scry --preview</code>, fitted to the preview pane width.</li>
+    <li><strong>macOS and Linux, WSL included.</strong> Pure bash that runs on macOS's stock bash 3.2 and uses each system's own tools (Quick Look, <code>textutil</code> and <code>open</code> on macOS; <code>xdg-open</code> and <code>pandoc</code> on Linux).</li>
+    <li><strong>Easy to extend.</strong> A new file type is a short handler script in <code>~/.config/scry/handlers/</code>.</li>
+  </ul>
+
+  <h2>Examples</h2>
+<pre><code>scry notes.md        # rendered markdown (glow)
+scry photo.heic      # inline image (imgcat in iTerm2, viu elsewhere)
+scry data.csv        # interactive table (visidata)
+scry part.stl        # rendered preview of a 3D model (f3d)
+scry archive.tar.gz  # archive listing
+scry report.docx     # converted to plain text (textutil, or pandoc on Linux)
+scry page.html       # highlighted source; scry -f page.html opens your browser
+scry main.py         # syntax-highlighted (bat), or plain cat without bat
+scry --fzf           # browse a folder with live previews of every file
+curl -s URL | scry -t md</code></pre>
+
+  <h2>Install</h2>
+  <h3>Installer</h3>
+  <p>Works on macOS and Linux. It copies <code>scry</code> into <code>~/.local</code>, finds your package manager (Homebrew, apt, dnf, pacman, zypper or apk), asks which helper groups you want, and finishes with <code>scry --doctor</code>.</p>
+<pre><code>git clone https://github.com/pglockner/scry.git &amp;&amp; cd scry
+./install.sh</code></pre>
+  <p class="fine">Run it again to add more groups (for example <code>./install.sh --with fzf,3d</code>), pass <code>--yes</code> to install the recommended groups without being asked, or <code>--dry-run</code> to see the commands first. Audio files play in <a href="../plim/">plim</a> when it's installed.</p>
+
+  <h3>By hand</h3>
+  <p>To copy <code>scry</code> without running the installer, run <code>make install</code> (use <code>PREFIX=/usr/local</code> to put it elsewhere). Then install the helpers you want from the Homebrew Brewfiles on macOS or your distro's package manager on Linux, and run <code>scry --doctor</code> to check what's ready.</p>
+<pre><code>make install
+brew bundle --file=Brewfile            # macOS core: bat, glow, viu</code></pre>
+
+  <h2>Source</h2>
+  <p>scry is free and open source, written in bash under the MIT license. The source, full README (with every flag, helper group, Linux and WSL notes, and how to write your own handlers) and tests are on <a href="https://github.com/pglockner/scry">GitHub</a>.</p>
+
+  <footer>
+    Questions: <a href="mailto:support@jukenzie.com?subject=scry">support@jukenzie.com</a><br>
+    © 2026 Jukenzie · <a href="../">jukenzie.com</a>
+  </footer>
+</main>
+</body>
+</html>
