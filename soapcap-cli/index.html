@@ -47,7 +47,7 @@
     <li><strong><code>soapcap deidentify</code></strong> (optional) runs an on-device PII detection model to replace detected names and identifiers with consistent placeholders.</li>
     <li><strong><code>soapcap note</code></strong> drafts a SOAP, DAP or BIRP note with a local model (default Gemma 4 E4B, or optional Bonsai) on soapcap's own local llama-server.</li>
     <li><strong><code>soapcap transcribe</code></strong> transcribes an existing audio file (single track, no speaker separation).</li>
-    <li><strong>Retention:</strong> with no flags, temporary files are cleaned up on normal exits, Ctrl-C, <code>kill</code> or a closed window. Use <code>--out</code> or <code>--keep-json</code> only when you want files saved (they hold PHI and are yours to delete). Terminal scrollback and the clipboard also hold output until cleared.</li>
+    <li><strong>Retention:</strong> with no flags, temporary files are cleaned up on normal exits, Ctrl-C, <code>kill</code> or a closed window. A <code>kill -9</code> or power cut can't be cleaned up after (<code>$TMPDIR/soapcap.*</code> is where to look). <code>soapcap session</code> can also offer to save a transcript (default no) — the de-identified text after redaction succeeds, or the original transcript when a SOAP draft has no Subjective section. Use <code>--out</code> or <code>--keep-json</code> only when you want files saved (they hold PHI and are yours to delete). Terminal scrollback and the clipboard also hold output until cleared.</li>
   </ul>
 
   <h2>Install</h2>
