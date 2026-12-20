@@ -13,6 +13,7 @@
 <link rel="icon" href="../icon.png">
 <link rel="apple-touch-icon" href="../icon.png">
 <script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
+<script defer src="/home-link.js"></script>
 <style>
   :root {
     --phosphor: #3dff3d;
@@ -22,6 +23,11 @@
     --bg: #000000;
     --bezel: #090e09;
   }
+
+  /* A short cross-fade between this site's pages. Both pages need this rule.
+     Opacity only, so it also runs with Reduce Motion on. */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 180ms; }
 
   * {
     box-sizing: border-box;

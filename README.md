@@ -20,6 +20,7 @@ Plain HTML and CSS, no build step.
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
 | `style.css` | Styles for every page except Soapcap, Passage and Boing |
+| `home-link.js` | Makes links to the home page go back through history when they can; loaded by every page below the home page (see below) |
 | `count.v5.js` | GoatCounter's visit counter, loaded by every page (see below) |
 | `CNAME` | The custom domain, `jukenzie.com` |
 | `.nojekyll` | Tells Pages to serve the files as they are, without a Jekyll build |
@@ -27,8 +28,15 @@ Plain HTML and CSS, no build step.
 Every page below the home page (not `404.html`) opens with a link back to
 the home page, "← Jukenzie" (`<nav class="site-nav">` in `<main>`, styled in
 `style.css` and in Soapcap's and Boing's own styles; above the monitor frame
-in Passage); a new page needs that line, as well as the GoatCounter script line
-(see below).
+in Passage); a new page needs that line, as well as the `home-link.js` and
+GoatCounter script lines (see below).
+
+When the home page is an earlier entry in the tab's history, `home-link.js`
+sends that link (and any other link to the home page) back to it, so the
+browser restores the page where the visitor left it. Otherwise it is a plain
+link. Pages fade into each other with a cross-document view transition. Both
+pages need its rule, `@view-transition`, which is in `style.css` and in
+Soapcap's, Passage's and Boing's own styles.
 
 DNS is at Porkbun: four A records for `jukenzie.com` (185.199.108–111.153)
 and a `www` CNAME to `pglockner.github.io`. They point at GitHub Pages, not at

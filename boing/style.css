@@ -1,4 +1,8 @@
 :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #29252c; background: #f4f2ef; }
+/* A short cross-fade between this site's pages. Both pages need this rule.
+   Opacity only, so it also runs with Reduce Motion on. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 180ms; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 1200px; margin: auto; padding: 32px 48px 24px; }
