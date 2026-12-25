@@ -117,14 +117,14 @@
   <p>Relay is based on <a href="../soapcap/">Soapcap</a>, which drafts the note on your Mac and sends nothing from a session anywhere. With Relay, nothing from a session leaves your Mac until you hand it off. No audio is saved.</p>
 
   <a class="download" href="https://github.com/pglockner/soapcap-relay/releases/latest/download/Soapcap-Relay.zip">Download Soapcap Relay</a>
-  <p class="fine"><span id="version">The latest version</span>. <a href="https://github.com/pglockner/soapcap-relay/releases/latest">What's new</a></p>
+  <p class="fine"><span id="version">The latest version</span>, signed and notarized by Apple. <a href="https://github.com/pglockner/soapcap-relay/releases/latest">What's new</a></p>
 
   <figure>
     <picture>
       <source srcset="transcript-dark.webp" media="(prefers-color-scheme: dark)">
-      <img src="transcript.webp" width="1120" height="840" alt="Soapcap Relay's transcript screen. A first name has been replaced with the token FIRST_NAME_1, and the words Castlebridge Analytics are selected, with a button to remove them.">
+      <img src="transcript.webp" width="1120" height="840" alt="Soapcap Relay's transcript screen. Three first names have been replaced with tokens such as FIRST_NAME_1, and the word Bluebird is selected, with a button to remove it in both places.">
     </picture>
-    <figcaption>A made-up session: a first name has been replaced with a token, and a company name is picked to be removed.</figcaption>
+    <figcaption>A made-up session: the de-identification model replaced the three names with tokens. It left “Bluebird”, picked here to be removed.</figcaption>
   </figure>
 
   <h2>What you need</h2>
@@ -140,7 +140,7 @@
   <ol>
     <li>Open the downloaded <b>Soapcap-Relay.zip</b> to unzip it.</li>
     <li>Drag <b>Soapcap Relay</b> into your Applications folder.</li>
-    <li>Open it from Applications.</li>
+    <li>Open it from Applications. macOS asks once whether to open an app from the internet; choose Open.</li>
     <li>A setup screen asks for the microphone, for your side, and system audio recording, for the other side of the call (sound only, never the screen). It also asks you to download the de-identification model.</li>
     <li>Make a short trial recording before your first real session, since macOS may first have to download its speech model.</li>
   </ol>
@@ -149,7 +149,7 @@
   <p>Quit Soapcap Relay with Cmd-Q, then drag the new version into Applications and choose Replace. To remove it, choose <b>Uninstall Soapcap Relay…</b> at the bottom of Settings; files you saved stay.</p>
 
   <div class="caution">
-    <strong>Not a medical device.</strong> De-identifying is best effort: words can be misheard and details missed. Read each transcript, and treat what you hand off as patient information. Hand it only to an AI account covered by a business associate agreement (BAA) with you; a BAA covers an account and named features, not a brand. Read every note before it goes in a record. This is not legal advice. The software is provided as is, with no warranty.
+    <strong>Not a medical device.</strong> De-identifying is best effort: words can be misheard and details missed. Read each transcript, and treat what you hand off as patient information. Hand it only to an AI account covered by a business associate agreement (BAA) with you. Personal plans such as ChatGPT Plus and Claude Pro don't come with one. Read every note before it goes in a record. This is not legal advice. The software is provided as is, with no warranty.
   </div>
 
   <footer>
