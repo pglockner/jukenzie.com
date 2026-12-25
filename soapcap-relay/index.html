@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soapcap Relay</title>
+<meta name="description" content="A Mac app that transcribes a telehealth session and de-identifies the transcript on the Mac, for you to paste into your own AI service, where the note is written.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soapcap Relay">
+<meta property="og:description" content="A Mac app that transcribes a telehealth session and de-identifies the transcript on the Mac, for you to paste into your own AI service, where the note is written.">
+<meta property="og:url" content="https://jukenzie.com/soapcap-relay/">
+<meta property="og:image" content="https://jukenzie.com/soapcap-relay/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #f4f7f7;
+    --text: #12262b;
+    --muted: #4c6266;
+    --line: #d5e0e1;
+    --accent: #a94010;
+    --accent-text: #ffffff;
+    --caution: #8a4b08;
+    --caution-bg: #fbf1e4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1d21;
+      --text: #e6eeef;
+      --muted: #9db2b5;
+      --line: #24393e;
+      --accent: #ec8a55;
+      --accent-text: #22100a;
+      --caution: #f0b46a;
+      --caution-bg: #2a2117;
+    }
+  }
+  /* A short cross-fade between this site's pages. Both pages need this rule.
+     Opacity only, so it also runs with Reduce Motion on. */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 180ms; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 16px 64px; }
+  header { display: flex; align-items: center; gap: 18px; }
+  header img { width: 76px; height: 76px; }
+  /* The name is longer than Soapcap's, so on a phone the badge drops below it
+     and has to start at the left edge. */
+  h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 34px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+  .tagline { margin: 4px 0 0; color: var(--muted); }
+  .lead { font-size: 19px; margin: 28px 0 24px; }
+  .download {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-text);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 10px;
+  }
+  .download:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .fine { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+  .badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--caution-bg);
+    color: var(--caution);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .badge[hidden] { display: none; }
+  figure { margin: 36px 0 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; }
+  ol, ul { padding-left: 1.3em; margin: 0; }
+  li { margin: 6px 0; }
+  .caution {
+    margin-top: 40px;
+    background: var(--caution-bg);
+    border-left: 4px solid var(--caution);
+    padding: 14px 18px;
+    border-radius: 6px;
+  }
+  .caution strong { color: var(--caution); }
+  a { color: var(--accent); }
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+
+  /* The link back to the home page, above the title of every page below the
+     home page. Its tap area reaches past its text without moving anything. */
+  .site-nav { margin: -36px 0 24px; font-size: 15px; line-height: 20px; }
+  .site-nav a { position: relative; color: var(--muted); text-decoration: none; }
+  .site-nav a::after { content: ""; position: absolute; inset: -14px -10px; }
+  .site-nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>
+<script data-goatcounter="https://jukenzie.goatcounter.com/count" async src="/count.v5.js"></script>
+<script defer src="/home-link.js"></script>
+</head>
+<body>
+<main>
+  <nav class="site-nav" aria-label="Site"><a href="../"><span aria-hidden="true">←</span> Jukenzie</a></nav>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>Soapcap Relay<span class="badge" id="beta" hidden>Beta</span></h1>
+      <p class="tagline">Session transcripts, de-identified on your Mac</p>
+    </div>
+  </header>
+
+  <p class="lead">Soapcap Relay transcribes a telehealth session and de-identifies the transcript, both on your Mac. Then you hand it off: it gives you a ready-made SOAP, DAP or BIRP request with the transcript, or the transcript alone, to paste into your own AI service. The note is written there, not in the app.</p>
+
+  <p>Relay is based on <a href="../soapcap/">Soapcap</a>, which drafts the note on your Mac and sends nothing from a session anywhere. With Relay, nothing from a session leaves your Mac until you hand it off. No audio is saved.</p>
+
+  <a class="download" href="https://github.com/pglockner/soapcap-relay/releases/latest/download/Soapcap-Relay.zip">Download Soapcap Relay</a>
+  <p class="fine"><span id="version">The latest version</span>. <a href="https://github.com/pglockner/soapcap-relay/releases/latest">What's new</a></p>
+
+  <figure>
+    <picture>
+      <source srcset="transcript-dark.webp" media="(prefers-color-scheme: dark)">
+      <img src="transcript.webp" width="1120" height="840" alt="Soapcap Relay's transcript screen. A first name has been replaced with the token FIRST_NAME_1, and the words Castlebridge Analytics are selected, with a button to remove them.">
+    </picture>
+    <figcaption>A made-up session: a first name has been replaced with a token, and a company name is picked to be removed.</figcaption>
+  </figure>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>A Mac with Apple silicon, running macOS 26 or newer</li>
+    <li>A telehealth call that plays through the Mac</li>
+    <li>Sessions in English; Relay transcribes nothing else</li>
+    <li>About 130 MB for the de-identification model, downloaded from within the app</li>
+    <li>Your own AI service account, covered by a business associate agreement (BAA)</li>
+  </ul>
+
+  <h2>Installing</h2>
+  <ol>
+    <li>Open the downloaded <b>Soapcap-Relay.zip</b> to unzip it.</li>
+    <li>Drag <b>Soapcap Relay</b> into your Applications folder.</li>
+    <li>Open it from Applications.</li>
+    <li>A setup screen asks for the microphone, for your side, and system audio recording, for the other side of the call (sound only, never the screen). It also asks you to download the de-identification model.</li>
+    <li>Make a short trial recording before your first real session, since macOS may first have to download its speech model.</li>
+  </ol>
+
+  <h2>Updating</h2>
+  <p>Quit Soapcap Relay with Cmd-Q, then drag the new version into Applications and choose Replace. To remove it, choose <b>Uninstall Soapcap Relay…</b> at the bottom of Settings; files you saved stay.</p>
+
+  <div class="caution">
+    <strong>Not a medical device.</strong> De-identifying is best effort: words can be misheard and details missed. Read each transcript, and treat what you hand off as patient information. Hand it only to an AI account covered by a business associate agreement (BAA) with you; a BAA covers an account and named features, not a brand. Read every note before it goes in a record. This is not legal advice. The software is provided as is, with no warranty.
+  </div>
+
+  <footer>
+    Problems or questions: <a href="mailto:support@jukenzie.com">support@jukenzie.com</a>, or <b>Help › Report a Problem</b> in the app. Leave out anything from a session.<br>
+    Source code: <a href="https://github.com/pglockner/soapcap-relay">github.com/pglockner/soapcap-relay</a>, under the MIT license.
+  </footer>
+</main>
+<script>
+  // The version the Download button gives, from GitHub's latest release;
+  // anything below 1.0.0 is a beta. Without an answer the page stays as is.
+  fetch("https://api.github.com/repos/pglockner/soapcap-relay/releases/latest")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(release => {
+      const version = String(release.tag_name || "").replace(/^v/, "");
+      if (!/^\d+\.\d+\.\d+$/.test(version)) return;
+      const beta = Number(version.split(".")[0]) < 1;
+      document.getElementById("version").textContent = "Version " + version + (beta ? " (beta)" : "");
+      document.getElementById("beta").hidden = !beta;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Plain HTML and CSS, no build step.
 |---|---|
 | `index.html` | Home: who Jukenzie is, and links to the projects in four sections (Phone and tablet, Desktop, For the terminal, Diversions) |
 | `soapcap/` | Soapcap's download page (its own styles; the Download button follows GitHub's latest release, so a release needs no edit here) |
+| `soapcap-relay/` | Soapcap Relay's download page, made after Soapcap's (its own styles; the version and Beta badge follow GitHub's latest release); `transcript.webp` and `transcript-dark.webp` are its picture of the app, with made-up text |
 | `matchsticks/` | Matchsticks' page, which is its App Store support URL |
 | `matchsticks/privacy/` | Matchsticks' privacy policy, its App Store privacy URL |
 | `radio-globe/` | Sweep Radio's page for testers; its Android button starts an email to support@jukenzie.com asking to join the closed test on Google Play (the sender's Google account is then added to the test's list in Play Console by hand), and its "Join the iPhone test" button is TestFlight's public link |
@@ -19,7 +20,7 @@ Plain HTML and CSS, no build step.
 | `boing/` | Boing, a real-time 3D Amiga Boing ball study using vendored Three.js (`vendor/three/`, with its license), plus `preview.webp` for the home page and `preview.jpg` for shared links |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
-| `style.css` | Styles for every page except Soapcap, Passage and Boing |
+| `style.css` | Styles for every page except Soapcap, Soapcap Relay, Passage and Boing |
 | `home-link.js` | Makes links to the home page go back through history when they can; loaded by every page below the home page (see below) |
 | `count.v5.js` | GoatCounter's visit counter, loaded by every page (see below) |
 | `CNAME` | The custom domain, `jukenzie.com` |
@@ -27,7 +28,7 @@ Plain HTML and CSS, no build step.
 
 Every page below the home page (not `404.html`) opens with a link back to
 the home page, "← Jukenzie" (`<nav class="site-nav">` in `<main>`, styled in
-`style.css` and in Soapcap's and Boing's own styles; above the monitor frame
+`style.css` and in Soapcap's, Soapcap Relay's and Boing's own styles; above the monitor frame
 in Passage); a new page needs that line, as well as the `home-link.js` and
 GoatCounter script lines (see below).
 
@@ -36,7 +37,7 @@ sends that link (and any other link to the home page) back to it, so the
 browser restores the page where the visitor left it. Otherwise it is a plain
 link. Pages fade into each other with a cross-document view transition. Both
 pages need its rule, `@view-transition`, which is in `style.css` and in
-Soapcap's, Passage's and Boing's own styles.
+Soapcap's, Soapcap Relay's, Passage's and Boing's own styles.
 
 DNS is at Porkbun: four A records for `jukenzie.com` (185.199.108–111.153)
 and a `www` CNAME to `pglockner.github.io`. They point at GitHub Pages, not at
