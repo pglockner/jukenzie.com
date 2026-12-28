@@ -88,8 +88,9 @@ def value_problem(kind, value):
         if not match or int(match[1] or 0) > 65535 or DOT_SEGMENT.search(match[2]):
             return "is not a host in lower case, a port if wanted and a path, such as stream.example.com:8000/live"
         # The front page of a host, with no port or query to tell a stream by.
-        if match[2] == "/" and not match[1] and not match[3]:
-            return 'ends in "/" alone, so it needs a port or a query to name a stream'
+        # 80 and 443 are the web's own: the app takes them for no port.
+        if match[2] == "/" and match[1] in (None, "80", "443") and not match[3]:
+            return 'ends in "/" alone, so it needs a port other than 80 and 443, or a query, to name a stream'
         return None
     if len(value) > 253 or not SITE.fullmatch(value):
         return "is not a domain in lower case, with other letters written as punycode (xn--)"
