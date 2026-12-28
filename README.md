@@ -12,6 +12,8 @@ Plain HTML and CSS, no build step.
 | `matchsticks/privacy/` | Matchsticks' privacy policy, its App Store privacy URL |
 | `radio-globe/` | Sweep Radio's page for testers; its Android button starts an email to support@jukenzie.com asking to join the closed test on Google Play (the sender's Google account is then added to the test's list in Play Console by hand), and its "Join the iPhone test" button is TestFlight's public link |
 | `radio-globe/privacy/` | Sweep Radio's privacy policy, the privacy URL for TestFlight and both stores |
+| `radio-globe/blocked.json` | The stations Sweep Radio leaves out, which the app fetches from here; change it with `tool/block` (see below) |
+| `tool/` | `block` and `check`, for that list (see below) |
 | `plim/` | plim's download page; its version, file links and the commands for setting up a download come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `video.mp4` is the video at the top, 29 seconds with sound (music by VelarioMusic, via Pixabay), `poster.webp` its still, and `preview.png` the picture for shared links |
 | `scry/` | scry's page: overview, examples, install instructions, and a silent demo video (`demo.mp4` + `poster.webp`, converted from the repo's demo GIF; `preview.jpg` for shared links) |
 | `ghostty-bg/` | ghostty-bg's page: overview, WebP screenshots (`jellyfish.webp`, `picker.webp`, `orchid.webp`, `lake.webp`, `hearth.webp`; `preview.jpg` for shared links), install instructions and examples |
@@ -60,6 +62,26 @@ To move to a newer version, replace the file and change the `src` on every page.
 On `plim/`, the download links also count clicks as GoatCounter events named
 `plim-download-…`. GoatCounter doesn't count visits from localhost, so local
 previews don't count.
+
+## Taking a station out of Sweep Radio
+
+`tool/block <station id>`, with the ID from a report, shows the station and
+asks; on `y` it opens a pull request that adds it to `radio-globe/blocked.json`
+and merges it. `--stream host:port/path` blocks a stream address instead, and
+`--site example.org` a broadcaster's domain with its subdomains. `--undo`
+before or after takes an entry off again. It needs `uv` and a signed-in `gh`,
+and works from `origin/main`, leaving whatever is checked out as it is.
+
+The file can also be edited on github.com, then merged by pull request:
+
+```json
+{"version": 1, "blocked": [{"id": "00000000-0000-4000-8000-000000000000", "since": "2027-01-09"}]}
+```
+
+`tool/check`, which GitHub runs on each pull request, refuses an entry the
+app would not act on, and a privacy policy without the day it took effect.
+The file is public: an entry and its date, never who asked or why. Releases
+of the app up to 0.21.0 (73) don't read it.
 
 Preview locally with any static server from the repo root, for example
 `python3 -m http.server`, then open http://localhost:8000 (that server

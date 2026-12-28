@@ -1,0 +1,19 @@
+# A block list the app can't read blocks nothing, also when it is edited by
+# hand on github.com; and the privacy policy needs its date.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tool/check

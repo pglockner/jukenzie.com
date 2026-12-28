@@ -1,0 +1,137 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# ///
+"""Takes a station out of Sweep Radio, or puts it back.
+
+    tool/block <station id>            the ID in a report
+    tool/block --stream host:port/path
+    tool/block --site example.org
+    tool/block --undo <any of those>   takes the entry off again
+
+It shows the station and asks. On "y" it opens a pull request with the change
+to radio-globe/blocked.json and merges it, which publishes it. The change is
+made from origin's main: whatever is checked out here stays as it is.
+"""
+
+import argparse
+import datetime
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import blocklist  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DIRECTORY = os.environ.get("RADIO_BROWSER_URL", "https://all.api.radio-browser.info")
+
+
+def run(*args, stdin=None, env=None):
+    done = subprocess.run(args, cwd=ROOT, input=stdin, env=env, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"{' '.join(args)} failed:\n{(done.stderr or done.stdout).strip()}")
+    return done.stdout
+
+
+def describe(station_id):
+    """What the directory lists under the ID, to be sure it is the one meant."""
+    request = urllib.request.Request(
+        f"{DIRECTORY}/json/stations/byuuid/{station_id}", headers={"User-Agent": "jukenzie-tool-block/1.0"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            stations = json.load(response)
+    except (OSError, ValueError) as error:
+        return f"  Radio Browser did not answer ({error}), so the station can't be shown."
+    if not stations:
+        return "  Radio Browser lists no station under this ID. Is it the one in the report?"
+    station = stations[0]
+    fields = [("Name", "name"), ("Country", "country"), ("Stream", "url_resolved"), ("Website", "homepage")]
+    # The directory's text is anyone's: nothing in it may steer the terminal.
+    return "\n".join(
+        f"  {label}: {''.join(c for c in str(station.get(key) or 'not listed') if c.isprintable())}"
+        for label, key in fields
+    )
+
+
+def commit(text, message):
+    """A commit on origin's main with the list as [text], made without
+    touching the checkout."""
+    with tempfile.TemporaryDirectory() as scratch:
+        env = {**os.environ, "GIT_INDEX_FILE": os.path.join(scratch, "index")}
+        run("git", "read-tree", "origin/main", env=env)
+        blob = run("git", "hash-object", "-w", "--stdin", stdin=text).strip()
+        run("git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{blocklist.PATH}", env=env)
+        tree = run("git", "write-tree", env=env).strip()
+        return run("git", "commit-tree", tree, "-p", "origin/main", "-m", message).strip()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", help="a station ID, or with --stream or --site a stream address or a domain")
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument("--stream", action="store_true", help="a stream's host, port and path")
+    kind.add_argument("--site", action="store_true", help="a broadcaster's domain, subdomains and all")
+    parser.add_argument("--undo", action="store_true", help="take the entry off the list")
+    args = parser.parse_args()
+
+    key = "stream" if args.stream else "site" if args.site else "id"
+    value = args.what.strip()
+    if key == "stream":
+        # As pasted from a report; the list holds it without.
+        value = value.split("://", 1)[-1]
+    else:
+        value = value.lower()
+    if problem := blocklist.value_problem(key, value):
+        sys.exit(f"{value!r} {problem}")
+
+    run("git", "fetch", "--quiet", "origin", "main")
+    current = run("git", "show", f"origin/main:{blocklist.PATH}")
+    if found := blocklist.problems(current):
+        sys.exit("The list as published has problems; mend it first:\n" + "\n".join(found))
+    entries = json.loads(current)["blocked"]
+    listed = any(entry.get(key) == value for entry in entries)
+    if listed != args.undo:
+        sys.exit(f"Nothing to do: {value} is {'already' if listed else 'not'} on the list.")
+
+    if args.undo:
+        entries = [entry for entry in entries if entry.get(key) != value]
+        verb = "Unblock"
+    else:
+        entries.append({key: value, "since": datetime.date.today().isoformat()})
+        verb = "Block"
+    text = blocklist.written(entries)
+    if found := blocklist.problems(text):
+        sys.exit("The new list would have problems:\n" + "\n".join(found))
+
+    print(f"{verb} {key} {value}")
+    if key == "id":
+        print(describe(value))
+    elif not args.undo:
+        print("  Every station that matches is taken out, not only the one reported.")
+    try:
+        answer = input(f"Publish this to every copy of Sweep Radio? [y/N] ")
+    except EOFError:
+        answer = ""
+    if answer.strip().lower() not in ("y", "yes"):
+        sys.exit("Nothing changed.")
+
+    # Public, like the file: the entry, never who asked or why.
+    title = f"Sweep Radio: {verb.lower()} {key} {value}"
+    branch = f"block/{datetime.datetime.now():%Y%m%d-%H%M%S}"
+    run("git", "push", "--quiet", "origin", f"{commit(text, title)}:refs/heads/{branch}")
+    url = run("gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", "").strip()
+    merge = subprocess.run(["gh", "pr", "merge", url, "--squash", "--delete-branch"], cwd=ROOT)
+    if merge.returncode:
+        sys.exit(f"The pull request is open but not merged, so nothing is published yet: {url}")
+    print(f"Done: {url}\nLive in a few minutes. Phones get it at their next launch, or within 6 hours of use.")
+
+
+if __name__ == "__main__":
+    main()
