@@ -70,7 +70,8 @@ asks; on `y` it opens a pull request that adds it to `radio-globe/blocked.json`
 and merges it. `--stream host:port/path` blocks a stream address instead, and
 `--site example.org` a broadcaster's domain with its subdomains. `--undo`
 before or after takes an entry off again. It needs `uv` and a signed-in `gh`,
-and works from `origin/main`, leaving whatever is checked out as it is.
+and works from `origin/main`, leaving whatever is checked out as it is. If
+`main` moves while it waits, it publishes nothing and says to run it again.
 
 The file can also be edited on github.com, then merged by pull request:
 
@@ -80,7 +81,9 @@ The file can also be edited on github.com, then merged by pull request:
 
 `tool/check`, which GitHub runs on each pull request, refuses an entry the
 app would not act on, and a privacy policy without the day it took effect.
-The file is public: an entry and its date, never who asked or why. Releases
+The rules for an entry are the app's own, and `tool/test_blocklist.py` runs the
+odd cases in `tool/block_list_cases.json` through them; the app runs a copy of
+the same file, so change the two repositories together. The file is public: an entry and its date, never who asked or why. Releases
 of the app up to 0.21.0 (73) don't read it.
 
 Preview locally with any static server from the repo root, for example
