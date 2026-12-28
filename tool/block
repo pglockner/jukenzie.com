@@ -170,17 +170,21 @@ def main():
         # No pull request, so nothing would ever tidy the branch away.
         subprocess.run(["git", "push", "--quiet", "origin", "--delete", branch], cwd=ROOT)
         raise
+    # Named at once, so that no way out from here leaves it unnamed.
+    print(f"Opened {url}", flush=True)
     merge = subprocess.run(
         ["gh", "pr", "merge", url, "--squash", "--delete-branch", "--author-email", AUTHOR[1]]
         + ["--match-head-commit", head],
         cwd=ROOT,
     )
     if merge.returncode:
+        print(f"The pull request is open but not merged, so nothing is published yet: {url}", flush=True)
         # Another change to the list may have got there first.
         if main_now() != base:
-            subprocess.run(["gh", "pr", "close", url, "--delete-branch"], cwd=ROOT)
-            sys.exit("main changed while this was being published. Run it again: it says so if nothing is left to do.")
-        sys.exit(f"The pull request is open but not merged, so nothing is published yet: {url}")
+            if subprocess.run(["gh", "pr", "close", url, "--delete-branch"], cwd=ROOT).returncode:
+                sys.exit(f"main changed meanwhile, and the pull request did not close: close it, then run this again.\n{url}")
+            sys.exit("main changed meanwhile, so it is closed again. Run it again: it says so if nothing is left to do.")
+        sys.exit(1)
     print(f"Done: {url}\nLive in a few minutes. Phones get it at their next launch, or within 6 hours of use.")
 
 
