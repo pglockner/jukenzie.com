@@ -16,4 +16,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - run: python3 tool/test_blocklist.py
       - run: python3 tool/check

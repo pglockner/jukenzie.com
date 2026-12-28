@@ -16,8 +16,21 @@ MAX_BYTES = 100 * 1024
 MAX_ENTRIES = 1000
 KINDS = ("id", "stream", "site")
 
+# The app's own rules (lib/src/data/block_list.dart), narrow on purpose. A host
+# is lower-case ASCII, other letters as punycode, with a real ending and no
+# dot after it; [0-9] and [a-z] rather than \d and \w, which take any script's.
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-DOMAIN = re.compile(r"[\w-]+(\.[\w-]+)+")
+NAME = r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{0,57}[a-z0-9])"
+OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"
+# What a path or query holds, as written in an address.
+CHAR = r"(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})"
+SITE = re.compile(NAME)
+# Host, port if wanted, a path that is more than "/", and a query if any.
+STREAM = re.compile(
+    rf"(?:{NAME}|(?:{OCTET}\.){{3}}{OCTET})(?::([1-9][0-9]{{0,4}}))?((?:/(?:{CHAR}|/)+))(?:\?(?:{CHAR}|[/?])*)?"
+)
+# "." and "..", which an address drops along the way.
+DOT_SEGMENT = re.compile(r"/(?:\.|%2[eE]){1,2}(?:/|$)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 EFFECTIVE = re.compile(
     r"Effective (January|February|March|April|May|June|July|August|September|October|November|December)"
@@ -39,7 +52,16 @@ SHARED_HOSTS = set(
 )
 
 
+# For blocking only, beyond the sites above: hosts that serve streams for
+# many owners, their subdomains with them, and endings under which anyone
+# registers.
+STREAM_HOSTS = ("streamguys1.com", "cloudfront.net", "akamaized.net", "securenetsystems.net", "blogspot.co.uk")
+ENDINGS = {"eu.org", "me.uk", "fm.br"}
+
+
 def shared_site(domain):
+    if domain in ENDINGS or any(domain == host or domain.endswith("." + host) for host in STREAM_HOSTS):
+        return True
     parts = domain.split(".")
     if len(parts) < 2:
         return True
@@ -58,12 +80,12 @@ def value_problem(kind, value):
     if kind == "stream":
         if "://" in value:
             return 'is written with "http://" or "https://"; leave that off'
-        host = re.split(r"[/:?]", value, maxsplit=1)[0]
-        if not host or "." not in host or any(c.isspace() for c in value):
-            return "is not a host, port and path"
+        match = STREAM.fullmatch(value)
+        if not match or int(match[1] or 0) > 65535 or DOT_SEGMENT.search(match[2]):
+            return "is not a host in lower case, a port if wanted and a path, such as stream.example.com:8000/live"
         return None
-    if value != value.lower() or not DOMAIN.fullmatch(value) or re.fullmatch(r"[\d.]+", value):
-        return "is not a domain in lower case"
+    if len(value) > 253 or not SITE.fullmatch(value):
+        return "is not a domain in lower case, with other letters written as punycode (xn--)"
     if shared_site(value):
         return "is shared by many stations' owners, so the app ignores it"
     return None

@@ -21,8 +21,13 @@ try:
     found += [f"{blocklist.PATH}: {p}" for p in blocklist.problems((root / blocklist.PATH).read_text())]
 except (OSError, UnicodeError) as error:
     found.append(f"{blocklist.PATH}: {error}")
-if not blocklist.EFFECTIVE.search((root / blocklist.POLICY).read_text()):
-    found.append(f'{blocklist.POLICY}: the "Effective" line needs the day it goes live, as "Effective January 9, 2027."')
+try:
+    if not blocklist.EFFECTIVE.search((root / blocklist.POLICY).read_text()):
+        found.append(
+            f'{blocklist.POLICY}: the "Effective" line needs the day it goes live, as "Effective January 9, 2027."'
+        )
+except (OSError, UnicodeError) as error:
+    found.append(f"{blocklist.POLICY}: {error}")
 
 for problem in found:
     print(problem)
