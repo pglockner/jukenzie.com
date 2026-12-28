@@ -111,10 +111,13 @@ def main():
     key = "stream" if args.stream else "site" if args.site else "id"
     value = args.what.strip()
     if key == "stream":
-        # As pasted from a report; the list holds it without, and the host in
-        # lower case. The path's capitals are the station's own.
-        host, slash, path = value.split("://", 1)[-1].partition("/")
-        value = host.lower() + slash + path
+        # As pasted from a report; the list holds it without its scheme, and
+        # the host in lower case. The path's capitals are the station's own.
+        # A report's address with no path is the one the list writes with "/".
+        if scheme := blocklist.SCHEME.match(value):
+            value = value[scheme.end() :]
+        host, _, path = value.partition("/")
+        value = f"{host.lower()}/{path}"
     else:
         value = value.lower()
     if problem := blocklist.value_problem(key, value):

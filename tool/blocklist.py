@@ -25,10 +25,14 @@ OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])"
 # What a path or query holds, as written in an address.
 CHAR = r"(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})"
 SITE = re.compile(NAME)
-# Host, port if wanted, a path that is more than "/", and a query if any.
+# Host, port if wanted, a path ("/", or one with more in it than slashes), and
+# a query if any.
 STREAM = re.compile(
-    rf"(?:{NAME}|(?:{OCTET}\.){{3}}{OCTET})(?::([1-9][0-9]{{0,4}}))?((?:/(?:{CHAR}|/)+))(?:\?(?:{CHAR}|[/?])*)?"
+    rf"(?:{NAME}|(?:{OCTET}\.){{3}}{OCTET})(?::([1-9][0-9]{{0,4}}))?(/(?:/*{CHAR}(?:{CHAR}|/)*)?)"
+    rf"(?:\?((?:{CHAR}|[/?])*))?"
 )
+# A scheme such as "http://", which an entry is written without.
+SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://")
 # "." and "..", which an address drops along the way.
 DOT_SEGMENT = re.compile(r"/(?:\.|%2[eE]){1,2}(?:/|$)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -78,11 +82,14 @@ def value_problem(kind, value):
     if kind == "id":
         return None if UUID.fullmatch(value) else "is not a Radio Browser station ID (lower case, 36 characters)"
     if kind == "stream":
-        if "://" in value:
+        if SCHEME.match(value):
             return 'is written with "http://" or "https://"; leave that off'
         match = STREAM.fullmatch(value)
         if not match or int(match[1] or 0) > 65535 or DOT_SEGMENT.search(match[2]):
             return "is not a host in lower case, a port if wanted and a path, such as stream.example.com:8000/live"
+        # The front page of a host, with no port or query to tell a stream by.
+        if match[2] == "/" and not match[1] and not match[3]:
+            return 'ends in "/" alone, so it needs a port or a query to name a stream'
         return None
     if len(value) > 253 or not SITE.fullmatch(value):
         return "is not a domain in lower case, with other letters written as punycode (xn--)"
