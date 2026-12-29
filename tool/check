@@ -1,0 +1,36 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# ///
+"""Checks the two files Sweep Radio's releases depend on.
+
+radio-globe/blocked.json must be a list the app can read, and the privacy
+policy must carry the day it took effect rather than a placeholder.
+"""
+
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import blocklist  # noqa: E402
+
+root = pathlib.Path(__file__).resolve().parent.parent
+found = []
+try:
+    found += [f"{blocklist.PATH}: {p}" for p in blocklist.problems((root / blocklist.PATH).read_text())]
+except (OSError, UnicodeError) as error:
+    found.append(f"{blocklist.PATH}: {error}")
+try:
+    if not blocklist.EFFECTIVE.search((root / blocklist.POLICY).read_text()):
+        found.append(
+            f'{blocklist.POLICY}: the "Effective" line needs the day it goes live, as "Effective January 9, 2027."'
+        )
+except (OSError, UnicodeError) as error:
+    found.append(f"{blocklist.POLICY}: {error}")
+
+for problem in found:
+    print(problem)
+if not found:
+    print("The block list and the policy's date are fine.")
+sys.exit(1 if found else 0)
