@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; color: #cde; -webkit-text-size-adjust: 100%; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+canvas.steering { cursor: none; }
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.sorry { display: none; margin: 20vh auto; max-width: 30em; padding: 0 1em; }
+.no-lines .sorry { display: block; position: relative; }
+
+/* The way home, in the top left corner: on the title and the pause, never during play
+   (see main.js). On a touch screen's pause a button is there, and it goes below that. */
+.site-nav { position: fixed; z-index: 1; top: 12px; left: 12px; font-size: 12px; line-height: 20px; }
+.site-nav.lower { top: 48px; left: 18px; }
+.site-nav a { position: relative; color: #8fa6cc; text-decoration: none; }
+.site-nav a::after { content: ""; position: absolute; inset: -12px -12px -14px; }
+.site-nav.lower a::after { inset: 0 -14px -26px; }
+.site-nav a:hover, .site-nav a:focus-visible { color: #fc6; text-decoration: underline; text-underline-offset: 3px; }
+.site-nav a:focus-visible { outline: 2px solid #fc6; outline-offset: 6px; }
+
+/* The panel for tuning how it feels, with ?tune. */
+.panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(300px, 85vw); overflow: auto; padding: 10px 12px; background: rgb(4 6 18 / 88%); border-left: 1px solid #36c; font-size: 12px; }
+.panel[hidden] { display: none; }
+.panel label { display: block; padding: 3px 0; }
+.panel label span { display: block; }
+.panel label.changed span { color: #fc6; }
+.panel label.changed span::after { content: " *"; }
+.panel small { display: block; color: #8aa0c4; font-size: 10.5px; }
+.panel p { margin: 0 0 8px; }
+.panel a { color: #fc6; }
+.panel input { width: 100%; height: 18px; margin: 0; accent-color: #4af; }
+.panel button { margin: 0 6px 6px 0; padding: 5px 9px; font: inherit; color: #cde; background: #0b1230; border: 1px solid #36c; border-radius: 4px; }
+.panel textarea { width: 100%; font: inherit; color: #fc6; background: #000; border: 1px solid #36c; }

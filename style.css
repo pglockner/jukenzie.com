@@ -404,8 +404,8 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   letter-spacing: 0.08em;
 }
 
-/* Diversions: 2-column card grid for 2 or 4 items; when there are 3, the third
-   spans the full width as a horizontal card so no slot sits empty. */
+/* Diversions: a 2-column card grid. With an odd number of items the first one
+   spans the full width as a horizontal card, so no slot sits empty. */
 .diversions-grid {
   list-style: none;
   padding: 0;
@@ -424,17 +424,6 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
 }
-.diversions-grid:has(> li:nth-child(3):last-child) > li:last-child {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 14px 24px;
-  align-items: center;
-}
-.diversions-grid:has(> li:nth-child(3):last-child) > li:last-child .prompt-box {
-  grid-column: 1 / -1;
-  margin-top: 0;
-}
 .diversion-shot {
   display: block;
   margin-bottom: 14px;
@@ -444,7 +433,6 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.diversions-grid:has(> li:nth-child(3):last-child) > li:last-child .diversion-shot { margin-bottom: 0; }
 .diversion-shot:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
 .diversion-shot.passage-shot { border-color: #163b16; }
 .diversion-shot img { display: block; width: 100%; height: auto; background: #000; }
@@ -511,6 +499,19 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
 .prompt-content blockquote li { margin: 2px 0; font-size: 13px; }
 .prompt-content blockquote a { color: var(--accent); overflow-wrap: anywhere; }
 
+/* The wide first card; below this width every card is a column of its own. */
+@media (width > 680px) {
+  .diversions-grid > li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 14px 24px;
+    align-items: center;
+  }
+  .diversions-grid > li:first-child:nth-last-child(odd) .diversion-shot { margin-bottom: 0; }
+  .diversions-grid > li:first-child:nth-last-child(odd) .prompt-box { grid-column: 1 / -1; margin-top: 0; }
+}
+
 .more-soon {
   margin: 16px 0 0;
   text-align: center;
@@ -523,8 +524,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   .shelf-desktop:has(> li:nth-child(2)):not(:has(> li:nth-child(3))),
   .shelf-desktop:has(> li:nth-child(3)),
   .shelf-terminal,
-  .diversions-grid,
-  .diversions-grid:has(> li:nth-child(3):last-child) > li:last-child { grid-template-columns: 1fr; }
+  .diversions-grid { grid-template-columns: 1fr; }
   .shelf-desktop:has(> li:nth-child(3)) .item-head { flex-direction: row; gap: 14px; }
   .shelf-desktop:has(> li:only-child) li { padding: 20px; }
   .shelf-desktop:has(> li:only-child) .app-icon { width: 52px; height: 52px; border-radius: 12px; }
@@ -532,7 +532,5 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   .shelf-terminal { padding: 2px 20px; }
   .shelf-terminal li:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
   .shelf-terminal li:last-child { border-bottom: 0; }
-  .diversions-grid:has(> li:nth-child(3):last-child) > li:last-child { display: flex; }
-  .diversions-grid:has(> li:nth-child(3):last-child) > li:last-child .diversion-shot { margin-bottom: 14px; }
   .section-jump { gap: 8px 14px; margin-bottom: 20px; }
 }
