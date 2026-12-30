@@ -1,7 +1,7 @@
 // Words, corners and buttons over the picture. All in CSS pixels (pen.toScreen).
 import { INK } from "./colors.js";
 import { HIS, write, textWidth } from "./font.js";
-import { GO, SOUND, START, told } from "./controls.js";
+import { GO, SCREEN, SOUND, START, told } from "./controls.js";
 
 export const LEAST = 11; // the smallest letters over the picture
 // How bright words in ice or gold are that step back: still 4.5 to 1 against the
@@ -16,9 +16,9 @@ export const inkOf = (text) => (text[0] === HIS ? INK.his : INK.white);
 //   line: [text, size, gap above it, color, light], or instead of a text
 //         something that draws itself: (x, y, high) => ...
 //   back: dark behind the words, so that nothing runs through them
-//   to: it has the picture only as far as there
-export function card(pen, lines, middle, { back = false, to } = {}) {
-  const { rows, x } = layOut(pen, lines, middle, to);
+//   to: it has the picture only as far as there; wide: and no more than that of it
+export function card(pen, lines, middle, { back = false, to, wide } = {}) {
+  const { rows, x } = layOut(pen, lines, middle, to, wide);
   // All of it first, so that no line darkens the one above it. A little further out
   // it is gone: whatever is there fades under the words, and nothing is cut off.
   if (back) rows.forEach((r, i) => {
@@ -34,13 +34,13 @@ export function card(pen, lines, middle, { back = false, to } = {}) {
 const SOFT = 16; // how far the dark behind the words reaches out while it fades
 
 // Where a card is going to be: from where to where it has words.
-export function cardBox(pen, lines, middle, { to } = {}) {
-  const { rows, x, top, tall } = layOut(pen, lines, middle, to), half = Math.max(...rows.map((r) => textWidth(r.text, r.size))) / 2;
+export function cardBox(pen, lines, middle, { to, wide } = {}) {
+  const { rows, x, top, tall } = layOut(pen, lines, middle, to, wide), half = Math.max(...rows.map((r) => textWidth(r.text, r.size))) / 2;
   return { left: x - half, right: x + half, top, bottom: top + tall };
 }
 
-function layOut(pen, lines, middle, to = pen.width) {
-  const w = pen.width, x = to / 2, u = Math.min(1, w / 760, pen.height / 560) * (pen.width > 1500 ? 1.25 : 1), wide = to - 36;
+function layOut(pen, lines, middle, to = pen.width, wide = to - 36) {
+  const w = pen.width, x = to / 2, u = Math.min(1, w / 760, pen.height / 560) * (pen.width > 1500 ? 1.25 : 1);
   const rows = lines.flatMap(([text, size, gap = 0, ink = INK.white, light = 1]) => {
     if (typeof text === "function") return [{ draw: text, text: "", size: 1, high: size * u, gap: gap * u }];
     const high = Math.max(size * u, LEAST), fits = Math.min(high, wide / textWidth(text || " ", 1));
@@ -48,9 +48,9 @@ function layOut(pen, lines, middle, to = pen.width) {
     if (fits >= small) return [{ ...set, text, gap: gap * u, size: fits }];
     return evenRows(text, small, wide).map((row, i) => ({ ...set, text: row, gap: i ? 0 : gap * u, high: small, size: small }));
   });
-  // A card too tall for its place moves down before it is cut off.
+  // A card too tall for its place moves before it is cut off.
   const tall = rows.reduce((sum, r) => sum + r.high * 1.75 + r.gap, 0);
-  const top = Math.max(middle - tall / 2, 3);
+  const top = Math.max(Math.min(middle - tall / 2, pen.height - tall - 3), 3);
   rows.reduce((y, r) => { r.y = y + r.gap + r.high * 0.875; return r.y + r.high * 0.875; }, top);
   return { rows, x, top, tall };
 }
@@ -112,7 +112,16 @@ export function numbers(pen, lines, small, muted) {
   return top + all.length * size * 1.85;
 }
 
-export const CORNER = { wide: 116, high: 54 }; // where the two buttons are
+// Where the buttons in the top right corner are: sound and pause, and before them the
+// whole screen, where there is one (pen.whole). On a narrow phone three of them are
+// closer together, so that the button in the other corner of the pause has its place.
+const eachOf = (pen) => (pen.whole ? Math.min(60, (pen.width - 188) / 3) : 60);
+const CORNER_HIGH = 54;
+export const cornerOf = (pen) => ({ wide: (pen.whole ? 3 : 2) * eachOf(pen) - 4, high: CORNER_HIGH });
+
+// How wide words at the top may be: on a touch screen held sideways the buttons are
+// beside them, and the numbers on the other side. Upright they are below both.
+export const topWide = (pen, touch) => pen.width - (touch && pen.height <= pen.width * 1.2 ? 2 * cornerOf(pen).wide + 12 : 36);
 
 // How bright a sign in the world may be: on a touch screen it is gone before it
 // slides under the buttons. x, y: its middle, wide, high: half of it.
@@ -120,7 +129,7 @@ export function clearOfButtons(pen, touch, x, y, wide, high) {
   if (!touch) return 1;
   const { view, width: w, height: h } = pen;
   const right = w / 2 + (x + wide - view.x) * view.scale, top = h / 2 + (y - high - view.y) * view.scale;
-  return Math.max(0, Math.min(1, Math.max(w - CORNER.wide - right, top - CORNER.high) / 24 + 1));
+  return Math.max(0, Math.min(1, Math.max(w - cornerOf(pen).wide - right, top - cornerOf(pen).high) / 24 + 1));
 }
 
 // A button with words on it, for a finger. Says where it is, for the input.
@@ -132,19 +141,30 @@ export function wordButton(pen, name, text, x, y, size) {
   return { name, x, y, half, tall: tall + 6 };
 }
 
-// The two top corners on a touch screen: pause, and sound. Only where they are
-// drawn does a tap there mean them.
+// The top right corner on a touch screen: pause, sound, and the whole screen. Only
+// where they are drawn does a tap there mean them (pen.corner, for the input).
 export function topButtons(pen, muted) {
-  const w = pen.width;
-  pen.cornered = true;
-  dark(pen, w - CORNER.wide + 4, 8, CORNER.wide - 12, CORNER.high - 12);
-  pen.line(w - 34, 22, w - 34, 38, INK.ice, 2, 0.7);
-  pen.line(w - 26, 22, w - 26, 38, INK.ice, 2, 0.7);
-  pen.path([w - 100, 26, w - 94, 26, w - 88, 20, w - 88, 40, w - 94, 34, w - 100, 34], INK.ice, 1.4, 0.7, true);
-  if (muted) pen.line(w - 104, 42, w - 82, 18, INK.ice, 1.4, 0.7);
-  else pen.path([w - 83, 25, w - 80, 30, w - 83, 35], INK.ice, 1.4, 0.7);
+  const w = pen.width, each = eachOf(pen), { wide, high } = cornerOf(pen), x = w - each * 1.5;
+  dark(pen, w - wide + 4, 8, wide - 12, high - 12);
+  pen.line(w - each / 2 - 4, 22, w - each / 2 - 4, 38, INK.ice, 2, 0.7);
+  pen.line(w - each / 2 + 4, 22, w - each / 2 + 4, 38, INK.ice, 2, 0.7);
+  pen.path([x - 10, 26, x - 4, 26, x + 2, 20, x + 2, 40, x - 4, 34, x - 10, 34], INK.ice, 1.4, 0.7, true);
+  if (muted) pen.line(x - 14, 42, x + 8, 18, INK.ice, 1.4, 0.7);
+  else pen.path([x + 7, 25, x + 10, 30, x + 7, 35], INK.ice, 1.4, 0.7);
+  pen.corner = [{ name: "pause", left: w - each, right: w }, { name: "mute", left: w - each * 2, right: w - each }];
+  if (pen.whole) wholeButton(pen, w - each * 3, w - each * 2);
 }
 
+// Into the whole screen, or with the corners turned inward, back out. By itself, on
+// the title, it is in the very corner, for a mouse as well.
+export function wholeButton(pen, left = pen.width - 60, right = pen.width) {
+  if (!pen.whole) return;
+  const x = (left + right) / 2, [at, arm] = pen.whole.on ? [3, 6] : [9, -6];
+  for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pen.path([x + dx * (at + arm), 30 + dy * at, x + dx * at, 30 + dy * at, x + dx * at, 30 + dy * (at + arm)], INK.ice, 1.6, 0.7);
+  pen.corner = [...(pen.corner || []), { name: "whole", left, right }];
+}
+
+const BUTTON = 192; // how far to the right the button in the pause's left corner reaches, and a little
 const LINK = 68; // how far down the way home reaches there (.site-nav.lower in style.css)
 
 // The same words for a pause everywhere, and how this stage is played.
@@ -154,14 +174,22 @@ export function sitStay(pen, list, way, muted) {
   const w = pen.width, h = pen.height, tall = h > w * 1.1;
   pen.wipe();
   pen.patch([0, 0, w, 0, w, h, 0, h], [0, 0, 0.02], 1);
-  const sit = [["SIT. STAY.", 54, 0, INK.white], ["GOOD.", 18, 10, INK.gold]], { top: above, bottom: below } = cardBox(pen, sit, h / 2);
-  // On a short phone held upright it makes room for the button and the way home above it.
-  card(pen, sit, tall && way === "touch" ? Math.max(h * 0.17, LINK + (below - above) / 2) : h * (tall ? 0.17 : 0.2));
-  const rows = [...list, null, GO, START, SOUND].filter((c) => !c || c[way]), top = h * (tall ? 0.29 : 0.4), room = h * 0.95 - top;
+  const sit = [["SIT. STAY.", 54, 0, INK.white], ["GOOD.", 18, 10, INK.gold]], { left, top: above, bottom: below } = cardBox(pen, sit, h / 2);
+  // On a small phone it makes room for the button, and held upright for the way home, too.
+  const over = way !== "touch" ? 0 : tall ? LINK : left < BUTTON ? CORNER_HIGH : 0, middle = Math.max(h * (tall ? 0.17 : 0.2), over && over + (below - above) / 2);
+  card(pen, sit, middle);
+  const rows = [...list, null, GO, START, SOUND, ...(pen.whole ? [SCREEN] : [])].filter((c) => !c || c[way]);
+  // The quiet line at the bottom has its place first (see tip in whole.js).
+  const tips = pen.tip ? evenRows(pen.tip, LEAST, w - 36) : [], floor = h * 0.95 - tips.length * LEAST * 1.7;
+  tips.forEach((t, i) => write(pen, t, w / 2, floor + (i + 0.9) * LEAST * 1.7, LEAST, INK.ice, { light: 0.8 }));
   const widest = (name) => Math.max(...rows.map((c) => (c ? textWidth(c[name], 1) : 0)));
   // Side by side, or on a phone held upright one above the other.
-  const each = tall ? 3.9 : 2.1, wide = tall ? Math.max(widest(way), widest("what")) : 2 * Math.max(widest(way), widest("what")) + 2;
-  const size = Math.min(15, (w - 36) / wide, room / ((rows.length - 0.5) * each));
+  const wide = tall ? Math.max(widest(way), widest("what")) : 2 * Math.max(widest(way), widest("what")) + 2;
+  let top = h * (tall ? 0.29 : 0.4), each = tall ? 3.9 : 2.1;
+  const fits = () => Math.min(15, (w - 36) / wide, (floor - top) / ((rows.length - 0.5) * each));
+  // On a low screen they move up and together before they get too small.
+  if (!tall && fits() < 12) { top = cardBox(pen, sit, middle).bottom + 4; each = 1.8; }
+  const size = fits();
   let y = top + size;
   for (const c of rows) {
     if (!c) { y += size * each * 0.5; continue; }
@@ -205,8 +233,9 @@ export function besideField(pen, rows, { view, way, small, field, low = pen.heig
 
 // What it was, in plain words, and then the rest.
 //   free: asked whether nothing that matters is in this box, or it isn't drawn
-export function verdict(pen, [what, rest], y, small, light, free = () => true) {
-  const size = Math.max(16, 24 * small), less = Math.max(LEAST, 13 * small), rows = evenRows(rest, less, pen.width - 40);
+//   within: how wide it may be
+export function verdict(pen, [what, rest], y, small, light, free = () => true, within = pen.width - 40) {
+  const size = Math.max(16, 24 * small), less = Math.max(LEAST, 13 * small), rows = evenRows(rest, less, within);
   const wide = Math.max(textWidth(what, size), ...rows.map((r) => textWidth(r, less))) + 32, first = y + size * 0.5 + less * 1.5;
   const box = [pen.width / 2 - wide / 2, y - size, wide, first - y + size + ((rows.length - 1) * 1.7 + 1.1) * less];
   if (!free(...box)) return;

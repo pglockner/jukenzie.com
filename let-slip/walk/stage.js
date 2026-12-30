@@ -14,7 +14,7 @@ import { createDogArt, drawAsleep } from "../shared/dogart.js";
 import { textWidth, write } from "../shared/font.js";
 import { drawShip } from "../shared/ship.js";
 import { drawStars } from "../shared/space.js";
-import { aside, card, dark, LEAST, ring, sitStay, topButtons } from "../shared/words.js";
+import { aside, card, cornerOf, dark, LEAST, ring, sitStay, topButtons } from "../shared/words.js";
 
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 // When he sleeps, in seconds: the light goes on, somebody asks, he answers, both
@@ -194,8 +194,8 @@ export function createWalk({ pen, sound, feel, alone, done, next = 4, asleep = (
     if (phase === "walk" && world.since < 4.6) card(pen, [[HIS.walk, 34, 0, INK.his, clamp(Math.min((world.since - 0.3) * 3, (4.6 - world.since) * 2))]], h * (h > w ? 0.2 : 0.17));
     if (phase === "walk") thumbsAndHints(dt, w, h, small, way);
     if (phase === "sleeps") {
-      const [hx, hy] = put(HOME.x, ground(HOME.x)), size = Math.max(LEAST, 17 * cam.scale), s = world.since, high = hy - 196 * cam.scale;
-      const line = (text, x, y, from, to, big = size) => { const l = clamp(Math.min((s - from) * 3, (to - s) * 1.5)); if (l) write(pen, text, Math.max(textWidth(text, big) / 2 + 12, Math.min(w - textWidth(text, big) / 2 - 12, x)), y, big, text[0] === "_" ? INK.his : INK.white, { light: l, width: 1.4 }); };
+      const [hx, hy] = put(HOME.x, ground(HOME.x)), size = Math.max(LEAST, 17 * cam.scale), s = world.since, high = hy - 196 * cam.scale, corner = cornerOf(pen);
+      const line = (text, x, y, from, to, big = size) => { const l = clamp(Math.min((s - from) * 3, (to - s) * 1.5)); if (l) write(pen, text, Math.max(textWidth(text, big) / 2 + 12, Math.min(w - textWidth(text, big) / 2 - (walk.touch && y < corner.high + big ? corner.wide + 8 : 12), x)), y, big, text[0] === "_" ? INK.his : INK.white, { light: l, width: 1.4 }); };
       const [bx, by] = put(...placeAt(BEDDED));
       line(HIS.good, bx, by - 118 * cam.scale, -0.9, LAMP - 0.1);
       line(WINDOW, hx + 40 * cam.scale, high, ASKS, QUIET);

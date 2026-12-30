@@ -1,5 +1,5 @@
 // Keys, mouse, gamepad and touch, all boiled down to { x, jump, down } plus a
-// few single presses (pause, mute, again, walk, panel, go). A stage says how it is
+// few single presses (pause, mute, whole, again, walk, panel, go). A stage says how it is
 // steered:
 //   "stick"  left thumb runs, right thumb jumps; the mouse only starts things
 //   "point"  what is steered goes where the mouse is, or along with a finger;
@@ -9,26 +9,31 @@
 //            taps: how many have come down on it since the last step
 //   A press counts for one step at least, also when it is over before that.
 //   heard(press): called inside the key press or tap itself, for what a browser
-//   only allows there
+//   only allows there; whole(): is the page on the whole screen? Then Escape leaves
+//   that, and is no pause
 const HOLD = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowDown: "down", KeyS: "down",
   Space: "jump", ArrowUp: "jump", KeyW: "jump", KeyZ: "jump", KeyX: "jump", Enter: "jump",
 };
-const PRESS = { KeyP: "pause", Escape: "pause", KeyM: "mute", KeyR: "again", KeyC: "walk", Backquote: "panel", IntlBackslash: "panel", Digit1: "one", Digit2: "two", Digit3: "three" };
+const PRESS = { KeyP: "pause", Escape: "pause", KeyM: "mute", KeyF: "whole", KeyR: "again", KeyC: "walk", Backquote: "panel", IntlBackslash: "panel", Digit1: "one", Digit2: "two", Digit3: "three" };
 const STICK = 14, FULL = 46; // how far a thumb moves before it counts, and for full speed
 
-export function createInput(surface, heard = () => {}) {
+export function createInput(surface, heard = () => {}, whole = () => false) {
   const held = new Map(); // what is held, and by which keys
   const fresh = new Set(); // what has been pressed since the last step
   const presses = [];
   const input = {
     touch: false, pad: false, stick: null, steer: "stick",
     buttons: [], // on a touch screen: { name, x, y } and r, or half and tall for a box; held like a key
-    corner: false, // are the two buttons in the top right corner drawn?
+    corner: [], // the buttons drawn in the top right corner: { name, left, right }
   };
   let at = null, drag = 0, finger = null, taps = 0;
   const fingers = new Map(); // which button each finger is on
   const others = new Map(); // where every finger is that could steer; the first one does
+  // The one for the whole screen counts when it is let go of, still on it: a browser
+  // allows that to no finger that comes down. Which fingers, or the mouse, came down on it:
+  const lifts = new Set();
+  const cornerAt = (e) => (e.clientY < 64 ? input.corner.find((b) => e.clientX >= b.left && e.clientX < b.right)?.name : undefined);
   const press = (name) => { presses.push(name); heard(name); };
   const down = (name, by) => {
     if (!held.has(name)) held.set(name, new Set());
@@ -39,10 +44,11 @@ export function createInput(surface, heard = () => {}) {
   };
   const up = (name, by) => { held.get(name)?.delete(by); };
   const on = (name) => (held.get(name)?.size || 0) > 0;
-  const clear = () => { held.clear(); fresh.clear(); input.stick = null; jumps.clear(); fingers.clear(); others.clear(); finger = null; drag = taps = 0; };
+  const clear = () => { held.clear(); fresh.clear(); input.stick = null; jumps.clear(); fingers.clear(); others.clear(); lifts.clear(); finger = null; drag = taps = 0; };
 
   addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("textarea, input[type=text]")) return;
+    if (e.code === "Escape" && whole()) return;
     if (HOLD[e.code]) {
       // A focused button or slider keeps its own keys.
       if (e.target.matches?.("button, a, input")) return;
@@ -56,7 +62,7 @@ export function createInput(surface, heard = () => {}) {
   addEventListener("blur", clear);
 
   // Touch: the left half is a stick that starts wherever the thumb lands,
-  // the right half jumps. The two top corners pause and mute.
+  // the right half jumps. The buttons in the top right corner come first.
   const jumps = new Set();
   let buttons = 0; // of the mouse, as last seen; clear() leaves them, so that one still held is no new press
   const mouse = (e) => {
@@ -73,12 +79,19 @@ export function createInput(surface, heard = () => {}) {
     });
   };
   const start = (e) => {
-    if (e.pointerType === "mouse") return mouse(e);
+    const corner = cornerAt(e);
+    if (e.pointerType === "mouse") {
+      if (corner !== "whole" || e.button !== 0) return mouse(e);
+      lifts.add(e.pointerId);
+      buttons = e.buttons;
+      return;
+    }
     e.preventDefault();
     input.touch = true;
     input.pad = false;
     const w = surface.clientWidth;
-    if (input.corner && e.clientY < 64 && e.clientX > w - 128) return press(e.clientX > w - 64 ? "pause" : "mute");
+    if (corner === "whole") return void lifts.add(e.pointerId);
+    if (corner) return press(corner);
     const b = input.buttons.find((b) => (b.half ? Math.abs(e.clientX - b.x) <= b.half && Math.abs(e.clientY - b.y) <= b.tall : Math.hypot(e.clientX - b.x, e.clientY - b.y) < b.r + 14));
     if (b) { fingers.set(e.pointerId, b.name); return down(b.name, e.pointerId); }
     if (input.steer === "point") {
@@ -112,6 +125,8 @@ export function createInput(surface, heard = () => {}) {
     if (Math.abs(s.dx) > FULL) { s.x = e.clientX - Math.sign(s.dx) * FULL; s.dx = Math.sign(s.dx) * FULL; }
   };
   const end = (e) => {
+    // Two of them on it are still one press.
+    if (lifts.delete(e.pointerId) && e.type === "pointerup" && cornerAt(e) === "whole") { lifts.clear(); press("whole"); }
     if (e.pointerType === "mouse") return mouse(e);
     if (fingers.has(e.pointerId)) { up(fingers.get(e.pointerId), e.pointerId); fingers.delete(e.pointerId); }
     jumps.delete(e.pointerId);

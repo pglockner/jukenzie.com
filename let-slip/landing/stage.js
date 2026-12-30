@@ -18,7 +18,7 @@ import { scatter } from "../shared/scatter.js";
 import { createShards } from "../shared/shards.js";
 import { drawStars } from "../shared/space.js";
 import { viewOf } from "../shared/view.js";
-import { card, inkOf, numbers, pulse, sitStay, topButtons } from "../shared/words.js";
+import { card, cardBox, inkOf, numbers, pulse, sitStay, topButtons, topWide } from "../shared/words.js";
 
 const WAY = YARD.pad - ABOVE, X = FIELD.w / 2, Y = yOf(WAY, YARD.pad); // the pad, on the screen
 const COUNT = ["", "ONE.", "TWO.", "THREE."];
@@ -154,34 +154,39 @@ export function createLanding({ pen, sound, feel, alone, done, round = one, yard
   function words(dt, moving, at) {
     const w = pen.width, h = pen.height, small = Math.min(1, w / 700, h / 460), touch = landing.touch, way = wayOf(landing), key = touch ? "TAP" : "SPACE";
     const upper = h * (h > w * 1.2 ? 0.16 : 0.07), lower = Math.min(h * 0.86, at(Y + 88));
+    const beside = { wide: topWide(pen, touch) };
     landing.buttons = [];
     if (state === "title") {
-      card(pen, [TITLE, WHY], upper + 12 * small);
+      card(pen, [TITLE, WHY], upper + 12 * small, beside);
       card(pen, [[touch ? "TAP TO START" : "SPACE OR A CLICK: START", 20, 0, INK.gold, pulse(time, landing.calm)], ...CONTROLS.map((c) => [told(c, way), 14, 8, INK.ice, 0.9])], lower);
       if (touch) topButtons(pen, sound.muted);
       return;
     }
     numbers(pen, naps === undefined ? [] : [`NAPS LEFT ${naps}`], small, sound.muted);
     const rows = hints.show(moving ? dt : 0);
+    // On a low screen there is no place between them and the bed: he is counted beside it,
+    // and what is said comes instead of them.
+    const low = state === "play" && at(Y - 126) - 24 * small < cardBox(pen, [TITLE, WHY], upper + 12 * small, beside).bottom;
     if (state === "play") {
-      card(pen, [TITLE, WHY], upper + 12 * small);
+      if (!low || !said) card(pen, [TITLE, WHY], upper + 12 * small, beside);
       const now = world.phase === "turn" && world.turn === TURNS;
       card(pen, rows.flatMap((c) => [[`${c[way]}: LIE DOWN`, 22, 0, INK.gold, now ? 1 : 0.7], ["ON THE THIRD TURN, WHEN IT FITS THE PAD", 14, 4, INK.white, now ? 1 : 0.8]]), lower);
     }
     if (count) {
       count.age += moving ? dt : 0;
       const light = Math.min(1, count.age * 10, (1.3 - count.age) * 2.5);
-      if (light > 0) write(pen, count.text, w / 2, at(Y - 126), 40 * Math.max(0.7, small), INK.white, { width: 2.4, light }); else if (count.age > 1) count = null;
+      const size = 40 * (low ? small * 0.85 : Math.max(0.7, small));
+      if (light > 0) write(pen, count.text, low ? w / 2 - (at(70) - at(0)) : w / 2, at(low ? Y - 40 : Y - 126), size, INK.white, { width: 2.4, light, align: low ? 1 : 0 }); else if (count.age > 1) count = null;
     }
     if (said) {
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 8, (said.life - said.age) * 3);
-      if (light > 0 && !(count && count.age < 1.3)) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], at(Y - 126), { back: true }); else if (said.age > said.life) said = null;
+      if (light > 0 && !(count && count.age < 1.3)) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], at(Y - 126), { back: true, ...beside }); else if (said.age > said.life) said = null;
     }
     if (state === "won" && since > 0.5) {
       const light = Math.min(1, (since - 0.5) * 3, alone ? 1 : (LAST - since) * 4);
       if (light > 0) {
-        card(pen, [[world.lovely ? "EXACTLY THE SPOT." : "CLOSE ENOUGH.", 34, 0, INK.white, light], [round.lawn.warm, 16, 8, INK.his, light]], upper + 12 * small);
+        card(pen, [[world.lovely ? "EXACTLY THE SPOT." : "CLOSE ENOUGH.", 34, 0, INK.white, light], [round.lawn.warm, 16, 8, INK.his, light]], upper + 12 * small, beside);
         if (alone) card(pen, [[`${key}: AGAIN`, 15, 0, INK.ice, light]], lower);
       }
     }

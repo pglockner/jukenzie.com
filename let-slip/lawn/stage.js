@@ -20,7 +20,7 @@ import { createLift } from "../shared/lift.js";
 import { createShards } from "../shared/shards.js";
 import { drawStars } from "../shared/space.js";
 import { viewOf } from "../shared/view.js";
-import { besideField, card, corners, dark, DIM, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, verdict } from "../shared/words.js";
+import { besideField, card, corners, dark, DIM, evenRows, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, topWide, verdict } from "../shared/words.js";
 
 // What it was, in plain words, and then the rest. The first one also helps.
 const OUCH = {
@@ -243,7 +243,8 @@ export function createLawn({ pen, sound, feel, alone, done, round = one, yard = 
     const rows = (at, list) => {
       const size = Math.max(10, LEAST / viewOf(pen.width, pen.height).scale);
       if (y(at) < 0 || y(at) > FIELD.h + 60) return;
-      list.forEach((t, i) => {
+      // Not wider than the lawn: beside it, on a low screen, are the controls.
+      list.flatMap((t) => evenRows(t, size, FIELD.w - 12)).forEach((t, i) => {
         const half = textWidth(t, size) / 2 + 6, ty = y(at) + i * size * 1.75;
         dark(pen, FIELD.w / 2 - half, ty - size * 0.85, half * 2, size * 1.7);
         write(pen, t, FIELD.w / 2, ty, size, i ? INK.white : INK.gold, { width: 1.3 });
@@ -294,7 +295,8 @@ export function createLawn({ pen, sound, feel, alone, done, round = one, yard = 
       return;
     }
     numbers(pen, [`NAPS LEFT ${world.naps}`], small, sound.muted);
-    map(small, (w - FIELD.w * view.scale) / 2);
+    // On a small screen the last card needs the place.
+    if (state !== "lost" || small === 1) map(small, (w - FIELD.w * view.scale) / 2);
 
     const rows = hints.show(moving ? dt : 0);
     if (state === "play" && !world.open) {
@@ -310,13 +312,13 @@ export function createLawn({ pen, sound, feel, alone, done, round = one, yard = 
     if (said && !ouch) {
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 8, (said.life - said.age) * 3);
-      if (light > 0) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], h * (view.tall ? 0.13 : 0.04), { back: true });
+      if (light > 0) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], h * (view.tall ? 0.13 : 0.04), { back: true, wide: topWide(pen, touch) });
       else if (said.age > 1) said = null;
     }
     if (ouch) {
       ouch.age += moving ? dt : 0;
       const light = Math.min(1, ouch.age * 10, (2.2 - ouch.age) * 3);
-      if (light > 0) verdict(pen, ouch.lines, h * (view.tall ? 0.15 : view.low ? 0.9 : 0.05), small, light); else if (ouch.age > 1) ouch = null;
+      if (light > 0) verdict(pen, ouch.lines, h * (view.tall ? 0.15 : view.low ? 0.9 : 0.05), small, light, undefined, topWide(pen, touch) - 4); else if (ouch.age > 1) ouch = null;
     }
     const key = touch ? "TAP" : "SPACE";
     if (state === "won" && alone) card(pen, [["PAST THE LAWN.", 26, 0, INK.white], [`${key}: AGAIN`, 14, 12, INK.ice]], middle(420));

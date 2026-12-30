@@ -7,6 +7,7 @@ import { STEP } from "./clock.js";
 export const GO = { what: "OK, GO", keys: "SPACE", touch: "TAP", pad: "A" };
 export const START = { what: "FROM THE START", keys: "R", touch: "", pad: "BACK" }; // a button of its own for a finger, see sitStay
 export const SOUND = { what: "SOUND", keys: "M", touch: "TOP CORNER", pad: "Y" };
+export const SCREEN = { what: "FULL SCREEN", keys: "F", touch: "TOP CORNER", pad: "" }; // browsers don't give it to a gamepad
 export const STAY = { what: "SIT, STAY", keys: "P", touch: "TOP CORNER", pad: "START" };
 
 // Which column to read from: whatever was used last.
