@@ -436,6 +436,32 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
 .diversion-shot:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
 .diversion-shot.passage-shot { border-color: #163b16; }
 .diversion-shot img { display: block; width: 100%; height: auto; background: #000; }
+/* A card whose picture plays a silent loop (attract.js), with a button to stop it. */
+.attract { position: relative; margin-bottom: 14px; }
+.attract .diversion-shot { position: relative; margin-bottom: 0; }
+.attract video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.attract.playing video { opacity: 1; }
+.attract-button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(140, 217, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(4, 6, 18, 0.72);
+  color: #cfeeff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.attract-button.away { opacity: 0; pointer-events: none; }
+.attract-button[hidden] { display: none; }
+.attract-button::after { content: ""; position: absolute; inset: -8px; }
+.attract-button svg { display: block; width: 16px; height: 16px; margin: auto; fill: currentColor; pointer-events: none; }
+.attract-button:hover { border-color: #fff; color: #fff; }
+/* On the dark picture, whatever goes on in it: a white ring with dark on both sides. */
+.attract-button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(4, 6, 18, 0.85); }
 .play-link {
   display: inline-block;
   margin-top: 10px;
@@ -508,7 +534,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
     gap: 14px 24px;
     align-items: center;
   }
-  .diversions-grid > li:first-child:nth-last-child(odd) .diversion-shot { margin-bottom: 0; }
+  .diversions-grid > li:first-child:nth-last-child(odd) :is(.diversion-shot, .attract) { margin-bottom: 0; }
   .diversions-grid > li:first-child:nth-last-child(odd) .prompt-box { grid-column: 1 / -1; margin-top: 0; }
 }
 
