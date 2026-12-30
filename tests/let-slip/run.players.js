@@ -157,6 +157,16 @@ export function back(base, feel, level, random, known = new Set()) {
   return { made: w.phase === "won", left: w.left, hits };
 }
 
+// Up from the bed by the switch, to press it again, with keys and nothing else:
+// the seconds it took. A base where that can't be done is broken, so it says so.
+export function again(w, level, random, known = new Set(), hits = [], most = 20) {
+  mindful();
+  const from = w.t + w.spent;
+  go(w, level, random, known, hits, most);
+  if (w.phase === "in") throw new Error(`${w.base.name}: he can't get back to the switch from ${w.dog.x / 40 | 0}, ${w.dog.y / 40 | 0}`);
+  return w.t + w.spent - from;
+}
+
 // In and out, as often as it takes to get out: { inward, seconds, tries, won,
 // hitsIn, hits, told }. told: how often what happened. each: sees every step.
 export function clumsy(base, feel, level, random, { tries = 4, most = 240, each } = {}) {
@@ -170,8 +180,7 @@ export function clumsy(base, feel, level, random, { tries = 4, most = 240, each 
     go(w, level, random, known, hits, Infinity);
     if (w.phase === "won" || n >= tries) break;
     w = Object.assign(backToSwitch(w), { told: tell, each });
-    for (let i = 0; i < 240 && w.phase === "in"; i++) { const d = w.reactor.x - w.dog.x; step(w, { x: Math.sign(d), jump: Math.abs(d) < 90 && i % 40 < 20, down: false }); }
-    if (w.phase === "in") { w.dog.x = w.reactor.x; w.dog.y = w.reactor.y; step(w, lie); }
+    again(w, level, random, known, hits);
   }
   return { inward, seconds: w.t + w.spent, tries: n, won: w.phase === "won", left: w.left, hitsIn, hits, told };
 }

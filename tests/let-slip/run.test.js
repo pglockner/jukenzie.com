@@ -2,16 +2,19 @@
 // that the base can be won. Run from the repo's root: bun test
 import { expect, test } from "bun:test";
 import base from "../../let-slip/run/bases/first.js";
-import { defaultFeel } from "../../let-slip/run/feel.js";
+import { defaultFeel, EVERY } from "../../let-slip/run/feel.js";
 import { createDogArt, SIZE } from "../../let-slip/shared/dogart.js";
 import { TILE } from "../../let-slip/run/map.js";
 import { createCamera, scaleFor } from "../../let-slip/run/camera.js";
 import { inPicture, KINDS } from "../../let-slip/run/things.js";
-import { dogClock, newWorld, step, STEP } from "../../let-slip/run/world.js";
+import { backToSwitch, dogClock, newWorld, step, STEP } from "../../let-slip/run/world.js";
 import { HARDEST } from "../../let-slip/rounds/hard.js";
 import { MIX } from "../../let-slip/rounds/index.js";
+import { fresh } from "../../let-slip/shared/feel.js";
 import recording from "./first.run.json";
 import { play } from "./keys.js";
+import { dice } from "./random.js";
+import { again } from "./run.players.js";
 
 const feel = defaultFeel();
 const still = { x: 0, jump: false, down: false };
@@ -229,4 +232,21 @@ test("the first base can be won with the keys that were written down", () => {
   expect(w.phase).toBe("won");
   expect(w.naps).toBe(0);
   expect(w.left).toBeGreaterThan(base.countdown / 3);
+});
+
+test("after the time ran out he presses the switch again within seconds, in every base, with keys alone", () => {
+  for (const [name, b] of [["first", base], ...[1, 2, 3].flatMap((seed) => [["second", MIX.run(seed, HARDEST)], ["last", MIX.last(seed, HARDEST)]])]) for (const level of [1, 4]) {
+    const w = newWorld(b, fresh(EVERY));
+    Object.assign(w.dog, { x: w.reactor.x, y: w.reactor.y });
+    until(w, still, (v) => v.phase === "lost", 99 / STEP);
+    expect([name, again(backToSwitch(w), level, dice(level)) < 10]).toEqual([name, true]);
+  }
+});
+
+test("whoever jumps over the switch of Outpost 10 can turn back and press it", () => {
+  const w = newWorld(MIX.run(1, HARDEST), fresh(EVERY)), { x, y } = w.reactor;
+  Object.assign(w.dog, { x: x + 2 * TILE, y });
+  until(w, (v, i) => ({ x: -1, jump: i > 0, down: false }), (v) => v.dog.grounded && v.dog.x < x - 2 * TILE);
+  expect([w.phase, w.dog.y > y]).toEqual(["in", true]);
+  expect(again(w, 1, dice(1))).toBeLessThan(10);
 });
