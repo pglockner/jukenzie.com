@@ -1,0 +1,30 @@
+# Let Slip the Dog is played by its simulated players, which takes minutes: only
+# when the game, its tests or this file have changed, so that nothing else waits.
+name: Let Slip the Dog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "let-slip/**"
+      - "tests/let-slip/**"
+      - ".github/workflows/let-slip.yml"
+  pull_request:
+    paths:
+      - "let-slip/**"
+      - "tests/let-slip/**"
+      - ".github/workflows/let-slip.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - run: bun test --parallel=2 --timeout 60000 tests/let-slip

@@ -20,9 +20,11 @@ Plain HTML and CSS, no build step.
 | `soapcap-cli/` | Soapcap for the terminal's page: requirements, legal notice pointer, overview, install instructions, and a link to the Mac app at `soapcap/` |
 | `passage/` | Passage, a small green-on-black wireframe maze game in a single HTML file (its own styles), plus `preview.webp` for the home page and `preview.png` for shared links |
 | `boing/` | Boing, a real-time 3D Amiga Boing ball study using vendored Three.js (`vendor/three/`, with its license), plus `preview.webp` for the home page and `preview.jpg` for shared links |
+| `let-slip/` | Let Slip the Dog, an arcade game in glowing lines: plain JavaScript modules drawn with WebGL 2, its sounds made in the browser, one folder per stage (its own styles), plus `preview.webp` for the home page and `preview.jpg` for shared links. `?play=lawn` in the address plays one stage by itself, and `?tune` opens a panel (key `~`) for its numbers; nothing on the site links to either |
+| `tests/let-slip/` | The game's tests, and the simulated players they use (see below) |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
-| `style.css` | Styles for every page except Soapcap, Soapcap Relay, Passage and Boing |
+| `style.css` | Styles for every page except Soapcap, Soapcap Relay, Passage, Boing and Let Slip the Dog |
 | `home-link.js` | Makes links to the home page go back through history when they can; loaded by every page below the home page (see below) |
 | `count.v5.js` | GoatCounter's visit counter, loaded by every page (see below) |
 | `CNAME` | The custom domain, `jukenzie.com` |
@@ -31,7 +33,8 @@ Plain HTML and CSS, no build step.
 Every page below the home page (not `404.html`) opens with a link back to
 the home page, "← Jukenzie" (`<nav class="site-nav">` in `<main>`, styled in
 `style.css` and in Soapcap's, Soapcap Relay's and Boing's own styles; above the monitor frame
-in Passage); a new page needs that line, as well as the `home-link.js` and
+in Passage; in Let Slip the Dog only on the title and the pause, since the game
+fills the window); a new page needs that line, as well as the `home-link.js` and
 GoatCounter script lines (see below).
 
 When the home page is an earlier entry in the tab's history, `home-link.js`
@@ -39,7 +42,7 @@ sends that link (and any other link to the home page) back to it, so the
 browser restores the page where the visitor left it. Otherwise it is a plain
 link. Pages fade into each other with a cross-document view transition. Both
 pages need its rule, `@view-transition`, which is in `style.css` and in
-Soapcap's, Soapcap Relay's, Passage's and Boing's own styles.
+Soapcap's, Soapcap Relay's, Passage's, Boing's and Let Slip the Dog's own styles.
 
 DNS is at Porkbun: four A records for `jukenzie.com` (185.199.108–111.153)
 and a `www` CNAME to `pglockner.github.io`. They point at GitHub Pages, not at
@@ -85,6 +88,17 @@ The rules for an entry are the app's own, and `tool/test_blocklist.py` runs the
 odd cases in `tool/block_list_cases.json` through them; the app runs a copy of
 the same file, so change the two repositories together. The file is public: an entry and its date, never who asked or why. Releases
 of the app up to 0.21.0 (73) don't read it.
+
+## Let Slip the Dog's tests
+
+`bun test --parallel=4 --timeout 60000 tests/let-slip`, from the repo root,
+plays the game's rules with simulated players, without a browser. It takes
+about a minute on an M-series Mac. GitHub runs it on pull requests that change
+the game, its tests or `.github/workflows/let-slip.yml`, and on no others. After
+a change to a mixer, a number or a rule, `tests/let-slip/stock.js` says how to
+check again which mixes may be played.
+
+## Previewing
 
 Preview locally with any static server from the repo root, for example
 `python3 -m http.server`, then open http://localhost:8000 (that server
