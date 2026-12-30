@@ -119,6 +119,10 @@ const eachOf = (pen) => (pen.whole ? Math.min(60, (pen.width - 188) / 3) : 60);
 const CORNER_HIGH = 54;
 export const cornerOf = (pen) => ({ wide: (pen.whole ? 3 : 2) * eachOf(pen) - 4, high: CORNER_HIGH });
 
+// How wide words at the top may be: on a touch screen held sideways the buttons are
+// beside them, and the numbers on the other side. Upright they are below both.
+export const topWide = (pen, touch) => pen.width - (touch && pen.height <= pen.width * 1.2 ? 2 * cornerOf(pen).wide + 12 : 36);
+
 // How bright a sign in the world may be: on a touch screen it is gone before it
 // slides under the buttons. x, y: its middle, wide, high: half of it.
 export function clearOfButtons(pen, touch, x, y, wide, high) {

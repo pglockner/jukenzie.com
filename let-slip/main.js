@@ -33,7 +33,7 @@ const pen = createPen(canvas);
 if (!pen) {
   document.body.classList.add("no-lines");
 } else {
-  const input = createInput(canvas, heard), sound = createSound(), score = createScore(() => localStorage);
+  const input = createInput(canvas, heard, () => whole.on), sound = createSound(), score = createScore(() => localStorage);
 
   // A stage by name: what to make, how it is steered, and its numbers. A later
   // round has other numbers to begin with, and what is changed there stays there.
@@ -180,7 +180,6 @@ if (!pen) {
       stage.draw(k, away.still ? 0 : dt);
       input.buttons = stage.buttons;
       input.corner = pen.corner;
-      input.whole = whole.on;
       canvas.classList.toggle("steering", input.steer === "point" && stage.state === "play" && !panel?.open);
       wayHome();
       tell();
@@ -189,10 +188,7 @@ if (!pen) {
 
   const away = createAway({ stage: () => stage, sound, clock, leaving: input.clear });
 
-  // The picture changes its size under the player, and Escape, which leaves the whole
-  // screen, means a pause here: so play is paused whenever that happens. Should the
-  // browser have taken the focus meanwhile, nothing stands still any longer than that.
-  const whole = createWhole(document, () => { stage.pause(); if (document.hasFocus()) away.back(); });
+  const whole = createWhole(document, away.turned);
   pen.tip = whole.can ? "" : tip(navigator, matchMedia("(display-mode: standalone)").matches);
 
   clock.start();

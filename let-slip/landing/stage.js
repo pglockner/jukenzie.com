@@ -18,7 +18,7 @@ import { scatter } from "../shared/scatter.js";
 import { createShards } from "../shared/shards.js";
 import { drawStars } from "../shared/space.js";
 import { viewOf } from "../shared/view.js";
-import { card, cardBox, cornerOf, inkOf, numbers, pulse, sitStay, topButtons } from "../shared/words.js";
+import { card, cardBox, inkOf, numbers, pulse, sitStay, topButtons, topWide } from "../shared/words.js";
 
 const WAY = YARD.pad - ABOVE, X = FIELD.w / 2, Y = yOf(WAY, YARD.pad); // the pad, on the screen
 const COUNT = ["", "ONE.", "TWO.", "THREE."];
@@ -154,8 +154,7 @@ export function createLanding({ pen, sound, feel, alone, done, round = one, yard
   function words(dt, moving, at) {
     const w = pen.width, h = pen.height, small = Math.min(1, w / 700, h / 460), touch = landing.touch, way = wayOf(landing), key = touch ? "TAP" : "SPACE";
     const upper = h * (h > w * 1.2 ? 0.16 : 0.07), lower = Math.min(h * 0.86, at(Y + 88));
-    // Held sideways, the buttons are beside them.
-    const beside = touch && h <= w * 1.2 ? { wide: Math.min(w - 36, w - 2 * cornerOf(pen).wide - 12) } : {};
+    const beside = { wide: topWide(pen, touch) };
     landing.buttons = [];
     if (state === "title") {
       card(pen, [TITLE, WHY], upper + 12 * small, beside);
@@ -182,12 +181,12 @@ export function createLanding({ pen, sound, feel, alone, done, round = one, yard
     if (said) {
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 8, (said.life - said.age) * 3);
-      if (light > 0 && !(count && count.age < 1.3)) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], at(Y - 126), { back: true }); else if (said.age > said.life) said = null;
+      if (light > 0 && !(count && count.age < 1.3)) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], at(Y - 126), { back: true, ...beside }); else if (said.age > said.life) said = null;
     }
     if (state === "won" && since > 0.5) {
       const light = Math.min(1, (since - 0.5) * 3, alone ? 1 : (LAST - since) * 4);
       if (light > 0) {
-        card(pen, [[world.lovely ? "EXACTLY THE SPOT." : "CLOSE ENOUGH.", 34, 0, INK.white, light], [round.lawn.warm, 16, 8, INK.his, light]], upper + 12 * small);
+        card(pen, [[world.lovely ? "EXACTLY THE SPOT." : "CLOSE ENOUGH.", 34, 0, INK.white, light], [round.lawn.warm, 16, 8, INK.his, light]], upper + 12 * small, beside);
         if (alone) card(pen, [[`${key}: AGAIN`, 15, 0, INK.ice, light]], lower);
       }
     }

@@ -36,14 +36,13 @@ const { addEventListener: listen, AudioContext: Box, document: page } = globalTh
 afterEach(() => { globalThis.addEventListener = listen; globalThis.AudioContext = Box; globalThis.document = page; });
 
 // A picture that can be touched: hand(type, id, x, y); and mouse(type, buttons), key(type, code).
-function touchable(steer, heard) {
+function touchable(steer, heard, whole) {
   const on = {}, add = (type, f) => (on[type] ||= []).push(f), surface = { clientWidth: 390, clientHeight: 844, addEventListener: add };
   globalThis.addEventListener = add;
-  const input = createInput(surface, heard);
+  const input = createInput(surface, heard, whole);
   input.steer = steer;
   return { input, hand: (type, pointerId, clientX, clientY = 500) => on[`pointer${type}`].forEach((f) => f({ type: `pointer${type}`, pointerType: "touch", pointerId, clientX, clientY, target: surface, preventDefault() {} })),
     mouse: (type, buttons, clientX = 100, clientY = 500) => on[`pointer${type}`].forEach((f) => f({ type: `pointer${type}`, pointerType: "mouse", button: 0, buttons, clientX, clientY, target: surface })),
-    touch: (type, identifier, clientX, clientY) => on[`touch${type}`].forEach((f) => f({ changedTouches: [{ identifier, clientX, clientY }], preventDefault() {} })),
     key: (type, code) => on[`key${type}`].forEach((f) => f({ code, target: {}, preventDefault() {} })) };
 }
 
@@ -123,11 +122,8 @@ const cornered = (draw) => {
 };
 
 test("the button for the whole screen counts when the finger is lifted on it, and does nothing else in the game", () => {
-  // Without touch events, and with them, whichever comes first.
   const ways = {
-    pointer: ({ hand }, from, to) => { hand("down", 1, from, 30); hand("move", 1, to, 30); hand("up", 1, to, 30); },
-    touch: ({ hand, touch }, from, to) => { hand("down", 1, from, 30); touch("start", 7, from, 30); hand("move", 1, to, 30); hand("up", 1, to, 30); touch("end", 7, to, 30); },
-    "touch first": ({ hand, touch }, from, to) => { hand("down", 1, from, 30); touch("start", 7, from, 30); touch("end", 7, to, 30); hand("up", 1, to, 30); },
+    finger: ({ hand }, from, to) => { hand("down", 1, from, 30); hand("move", 1, to, 30); hand("up", 1, to, 30); },
     mouse: ({ mouse }, from, to) => { mouse("down", 1, from, 30); mouse("move", 1, to, 30); mouse("up", 0, to, 30); },
   };
   for (const [way, go] of Object.entries(ways)) for (const draw of [(pen) => topButtons(pen, false), (pen) => wholeButton(pen)]) {
@@ -141,19 +137,64 @@ test("the button for the whole screen counts when the finger is lifted on it, an
     go(it, x - 200, x);
     expect([way, heard.splice(0).includes("whole")]).toEqual([way, false]);
   }
-  // Nothing shows itself to be held when the focus goes away between down and up.
-  const it = cornered((pen) => wholeButton(pen));
-  it.hand("down", 1, it.x, 30); it.input.clear(); it.hand("up", 1, it.x, 30);
-  expect(it.heard).toEqual([]);
+});
+
+test("with more than one finger, only those that came down on the button for the whole screen count, once, and none that is taken away", () => {
+  const cases = {
+    "one steers, one on it": [({ hand }, x) => { hand("down", 1, 100); hand("down", 2, x, 30); hand("up", 2, x, 30); }, 1],
+    "the one that steers ends on it": [({ hand }, x) => { hand("down", 1, 100); hand("down", 2, x, 30); hand("up", 2, x - 150, 30); hand("move", 1, x, 30); hand("up", 1, x, 30); }, 0],
+    "a second one slides off it": [({ hand }, x) => { hand("down", 1, x, 30); hand("down", 2, x, 30); hand("up", 2, x - 150, 30); hand("up", 1, x, 30); }, 1],
+    "two on it": [({ hand }, x) => { hand("down", 1, x, 30); hand("down", 2, x, 30); hand("up", 2, x, 30); hand("up", 1, x, 30); }, 1],
+    "taken away": [({ hand }, x) => { hand("down", 1, x, 30); hand("cancel", 1, x, 30); hand("up", 1, x, 30); }, 0],
+    "another one taken away": [({ hand }, x) => { hand("down", 1, x, 30); hand("down", 2, 100); hand("cancel", 2, 100); hand("up", 1, x, 30); }, 1],
+    "a mouse on it, a finger elsewhere": [({ hand, mouse }, x) => { mouse("down", 1, x, 30); hand("down", 1, 100); hand("up", 1, x, 30); }, 0],
+    "everything let go of in between": [({ hand, input }, x) => { hand("down", 1, x, 30); input.clear(); hand("up", 1, x, 30); }, 0],
+  };
+  for (const [name, [go, times]] of Object.entries(cases)) {
+    const it = cornered((pen) => topButtons(pen, false));
+    go(it, it.x);
+    expect([name, it.heard.filter((press) => press === "whole").length]).toEqual([name, times]);
+  }
 });
 
 test("Escape leaves the whole screen and is a pause only without it, and F is a key for it", () => {
-  const { input, key } = touchable("stick");
+  let on = false;
+  const { input, key } = touchable("stick", undefined, () => on);
   key("down", "KeyF"); key("down", "Escape");
   expect(input.poll()).toEqual(["whole", "pause"]);
-  input.whole = true;
+  on = true;
   key("down", "Escape"); key("down", "KeyP");
   expect(input.poll()).toEqual(["pause"]);
+});
+
+test("into the whole screen or out of it: play is paused, nothing is held any longer, and time goes on", () => {
+  for (const event of ["fullscreenchange", "webkitfullscreenchange"]) for (const blurred of [false, true]) {
+    const { input, hand, key } = touchable("stick"), on = {}, clock = { running: true }, flight = createFlight({ pen: paperPen(844, 340), sound: noSound, feel: fresh(FLIGHT), alone: false, done() {} });
+    globalThis.document = { documentElement: {}, addEventListener: (type, f) => { on[type] = f; }, hasFocus: () => true };
+    const away = createAway({ stage: () => flight, sound: noSound, clock, leaving: input.clear });
+    createWhole(document, away.turned);
+    flight.start();
+    hand("down", 1, 60); hand("move", 1, 100); hand("down", 2, 300); key("down", "ArrowDown");
+    expect(input.state()).toMatchObject({ x: expect.any(Number), jump: true, down: true });
+    if (blurred) away.leave();
+    on[event]();
+    hand("move", 1, 110);
+    expect([event, flight.state, clock.running, away.gone, input.state()]).toEqual([event, "pause", true, false, { ...none }]);
+  }
+});
+
+test("the button's picture has its four corners far out, and near the middle once the page is on the whole screen", () => {
+  const corners = (on) => {
+    const pen = Object.assign(paperPen(844, 340), { whole: { on } });
+    pen.begin({ x: 0, y: 0, scale: 1 });
+    pen.toScreen();
+    wholeButton(pen);
+    // A corner is where one line ends and the next one begins.
+    return pen.words.filter((l, i, all) => all[i + 1]?.ax === l.bx && all[i + 1].ay === l.by).map((l) => Math.abs(l.bx - (844 - 30)));
+  };
+  const [off, on] = [corners(false), corners(true)];
+  expect([off.length, on.length]).toEqual([4, 4]);
+  expect(Math.max(...on)).toBeLessThan(Math.min(...off) / 2);
 });
 
 test("the whole screen: refused, in an older browser or in none, nothing goes wrong, and the page always knows whether it is on", async () => {

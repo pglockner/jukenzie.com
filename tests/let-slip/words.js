@@ -87,7 +87,7 @@ export const WALKS = [["the walk", () => () => ({})], ["the walk, sniffing", () 
 function play([, make, player], [w, h, touch, whole], seen) {
   for (const carry of [undefined, { naps: 3 }]) {
     const pen = Object.assign(paperPen(w, h), { whole: whole && { on: false } }), stage = make({ pen, sound: noSound, alone: !carry, done() {} }), press = player();
-    const show = () => { stage.draw(1, 1 / 20); seen?.(stage, pen); };
+    const show = () => { pen.corner = []; stage.draw(1, 1 / 20); seen?.(stage, pen); };
     stage.touch = touch;
     show();
     stage.start(carry);
@@ -142,13 +142,15 @@ export function fits(list, sizes, said = []) {
 
 // Which texts meet in a picture: "one | the other" and how much of it, in pixels.
 // Those over the picture may lie on those in it where they have a dark ground,
-// so they are only told of with `over`.
+// so they are only told of with `over`. The buttons in the corner count as one of them.
+export const BUTTONS = "(the buttons in the corner)";
 export function meeting(list, sizes, { over = false, room = 3 } = {}) {
   const met = new Map();
   for (const what of list) for (const size of sizes) {
     let lines = [];
     heard = (line) => { if (!/^[Z?]$/.test(line.text)) lines.push(line); };
-    play(what, size, () => {
+    play(what, size, (stage, pen) => {
+      if (pen.corner.length) lines.push({ text: BUTTONS, box: [Math.min(...pen.corner.map((b) => b.left)), 8, size[0], 50], flat: true });
       for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
         const a = lines[i], b = lines[j];
         if (!over && (a.flat || b.flat)) continue;
@@ -162,6 +164,15 @@ export function meeting(list, sizes, { over = false, room = 3 } = {}) {
   }
   heard = null;
   return met;
+}
+
+// What is written while this draws.
+export function written(draw) {
+  const out = [];
+  heard = ({ text }) => out.push(text);
+  draw();
+  heard = null;
+  return out;
 }
 
 // What Jukenzie notices in the run never lies over something that can hurt.

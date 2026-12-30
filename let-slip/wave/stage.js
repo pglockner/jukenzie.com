@@ -17,7 +17,7 @@ import { createLift } from "../shared/lift.js";
 import { createShards } from "../shared/shards.js";
 import { drawBase, drawStars } from "../shared/space.js";
 import { viewOf } from "../shared/view.js";
-import { besideField, card, corners, DIM, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, verdict } from "../shared/words.js";
+import { besideField, card, corners, DIM, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, topWide, verdict } from "../shared/words.js";
 
 // What it was, in plain words, and then the rest. The first one also helps.
 const OUCH = {
@@ -279,7 +279,7 @@ export function createWave({ pen, sound, feel, alone, done, round = one, plan = 
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 8, (said.life - said.age) * 3);
       // Above everybody's heads: nothing that falls is ever behind it.
-      if (light > 0) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], h * (view.tall ? 0.15 : 0.035)); else if (said.age > 1) said = null;
+      if (light > 0) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], h * (view.tall ? 0.15 : 0.035), { wide: topWide(pen, touch) }); else if (said.age > 1) said = null;
     }
     if (ouch) {
       ouch.age += moving ? dt : 0;
