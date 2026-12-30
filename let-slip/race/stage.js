@@ -18,7 +18,7 @@ import { thumbs } from "../shared/thumbs.js";
 import { textWidth, write } from "../shared/font.js";
 import { createShards } from "../shared/shards.js";
 import { drawStars } from "../shared/space.js";
-import { card, cardBox, inkOf, LEAST, ring, sitStay, topButtons } from "../shared/words.js";
+import { card, cardBox, cornerOf, inkOf, LEAST, ring, sitStay, topButtons } from "../shared/words.js";
 
 const mix = (a, b, k) => a + (b - a) * k, ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
@@ -309,7 +309,7 @@ export function createRace({ pen, sound, feel, alone, done, course, texts }) {
     const past = fall ? clamp((fall.t - fall.long - 1) * 3) : 1;
     if (past < 1) falls.over(pen, moving ? dt : 0, 1 - past);
     // How far it still is: the cushion is there.
-    const l = race.touch ? Math.max(48, w * 0.08) : w * 0.3, r = w * (race.touch ? 0.6 : 0.7), at = Math.min(1, world.dog.s / course.long), gone = SIDE < 0 ? r - (r - l) * at : l + (r - l) * at;
+    const l = race.touch ? Math.max(48, w * 0.08) : w * 0.3, r = race.touch ? Math.min(w * 0.6, w - cornerOf(pen).wide - 14) : w * 0.7, at = Math.min(1, world.dog.s / course.long), gone = SIDE < 0 ? r - (r - l) * at : l + (r - l) * at;
     if (past && !home) pen.faint(past, () => {
       pen.line(l, 22, r, 22, INK.teal, 1.2, 0.5);
       for (const front of [false, true]) pen.at(l - 22, 28, { size: 0.24 }, () => drawBed(pen, 0, 0, 0, { front }));
@@ -325,7 +325,10 @@ export function createRace({ pen, sound, feel, alone, done, course, texts }) {
     if (said && past === 1) {
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 6, (said.life - said.age) * 3);
-      if (light > 0) card(pen, [[said.text, 16, 0, inkOf(said.text), light]], h * 0.13, { back: true }); else if (said.age > 1) said = null;
+      const line = [[said.text, 16, 0, inkOf(said.text), light]], { wide, high } = cornerOf(pen);
+      // Below the buttons in the corner, if it reaches as far as that.
+      const low = race.touch && cardBox(pen, line, h * 0.13).right > w - wide;
+      if (light > 0) card(pen, line, low ? Math.max(h * 0.13, high + 14) : h * 0.13, { back: true }); else if (said.age > 1) said = null;
     }
     if (state === "won" && (alone || home.t < READ)) {
       const light = alone ? 1 : clamp((READ - home.t) * 4), middle = h * 0.36, lines = [

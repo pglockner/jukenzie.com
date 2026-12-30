@@ -90,6 +90,17 @@ odd cases in `tool/block_list_cases.json` through them; the app runs a copy of
 the same file, so change the two repositories together. The file is public: an entry and its date, never who asked or why. Releases
 of the app up to 0.21.0 (73) don't read it.
 
+## Let Slip the Dog on the whole screen
+
+The button in the top right corner, and key F, use the browser's fullscreen
+(`let-slip/shared/whole.js`). Going in or out pauses play. In fullscreen,
+Escape belongs to the browser, so it leaves fullscreen, and with that pauses;
+P pauses without leaving. Safari on an iPhone has no fullscreen for pages, so
+there the pause suggests the Home Screen instead: opened from there, the game
+has no browser bars. `let-slip/app.webmanifest` and the `apple-mobile-web-app`
+lines in the page are for that. The page keeps out of the notch by itself, as
+long as its viewport line has no `viewport-fit=cover`.
+
 ## Let Slip the Dog's tests
 
 `bun test --parallel=4 --timeout 60000 tests/let-slip`, from the repo root,

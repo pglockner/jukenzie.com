@@ -7,6 +7,7 @@ import { createAway } from "./shared/away.js";
 import { createInput } from "./shared/input.js";
 import { createSound } from "./shared/sound.js";
 import { createPanel } from "./shared/panel.js";
+import { createWhole, tip } from "./shared/whole.js";
 import { createFlight } from "./flight/stage.js";
 import * as flight from "./flight/feel.js";
 import { createWave } from "./wave/stage.js";
@@ -123,8 +124,10 @@ if (!pen) {
   new ResizeObserver(fit).observe(canvas);
   fit();
 
-  // Sound may only begin inside a key press or a tap, and not a picture later.
+  // Sound may only begin inside a key press or a tap, and not a picture later; the same
+  // goes for the whole screen.
   function heard(press) {
+    if (press === "whole") whole.toggle();
     if (["go", "tap", "again", "walk"].includes(press) || press === "pause" && stage.state === "pause") sound.start();
   }
   const go = () => {
@@ -172,10 +175,12 @@ if (!pen) {
       stage.touch = input.touch;
       stage.pad = input.pad;
       stage.stick = input.stick;
-      pen.cornered = false; // until topButtons() draws them
+      pen.whole = whole.can ? { on: whole.on } : null;
+      pen.corner = []; // until topButtons() draws them
       stage.draw(k, away.still ? 0 : dt);
       input.buttons = stage.buttons;
-      input.corner = pen.cornered;
+      input.corner = pen.corner;
+      input.whole = whole.on;
       canvas.classList.toggle("steering", input.steer === "point" && stage.state === "play" && !panel?.open);
       wayHome();
       tell();
@@ -183,6 +188,12 @@ if (!pen) {
   });
 
   const away = createAway({ stage: () => stage, sound, clock, leaving: input.clear });
+
+  // The picture changes its size under the player, and Escape, which leaves the whole
+  // screen, means a pause here: so play is paused whenever that happens. Should the
+  // browser have taken the focus meanwhile, nothing stands still any longer than that.
+  const whole = createWhole(document, () => { stage.pause(); if (document.hasFocus()) away.back(); });
+  pen.tip = whole.can ? "" : tip(navigator, matchMedia("(display-mode: standalone)").matches);
 
   clock.start();
   // For tests that play the page, and for looking inside.

@@ -233,15 +233,18 @@ export function createWave({ pen, sound, feel, alone, done, round = one, plan = 
   // What is on, and what was: at the side, or in one line on a phone.
   function agenda(view, small) {
     const side = (pen.width - FIELD.w * view.scale) / 2, size = Math.max(LEAST, 12 * small);
-    if (side < 190 || !world.open) return; // or it lies beside what has to be read first
-    const y = pen.height * 0.3;
-    write(pen, "AGENDA", 24, y, 14 * small, INK.gold, { align: -1 });
+    // Or it lies beside what has to be read first; on a small screen the last card needs the place.
+    if (side < 190 || !world.open || state === "lost" && small < 1) return;
+    // The letters don't get smaller than that, so the rows don't move closer either.
+    const under = Math.max(18 * small, size * 1.4), item = Math.max(44 * small, under * 2 + size * 0.7), head = Math.max(30 * small, size * 1.9);
+    const y = Math.min(pen.height * 0.3, pen.height - 12 - head - item * (round.chair.agenda.length - 1) - under);
+    write(pen, "AGENDA", 24, y, Math.max(LEAST, 14 * small), INK.gold, { align: -1 });
     round.chair.agenda.forEach((name, i) => {
       const rows = name.length > 18 ? [name.slice(0, name.lastIndexOf(" ", 18)), name.slice(name.lastIndexOf(" ", 18) + 1)] : [name];
-      const top = y + (30 + i * 44) * small, on = world.open && i === world.item, over = i < world.item || state === "won";
+      const top = y + head + i * item, on = world.open && i === world.item, over = i < world.item || state === "won";
       write(pen, `${i + 1}`, 24, top, size, INK.ice, { align: -1, light: on ? 1 : DIM });
       rows.forEach((row, n) => {
-        const at = top + n * 18 * small;
+        const at = top + n * under;
         write(pen, row, 44, at, size, on && !over ? INK.white : INK.ice, { align: -1, light: on && !over ? 1 : DIM });
         if (over) pen.line(42, at, 48 + textWidth(row, size), at, INK.ice, 1.2, 0.7);
       });
@@ -281,7 +284,8 @@ export function createWave({ pen, sound, feel, alone, done, round = one, plan = 
     if (ouch) {
       ouch.age += moving ? dt : 0;
       const light = Math.min(1, ouch.age * 10, (2.2 - ouch.age) * 3), y = h * (view.low ? 0.9 : 0.62);
-      if (light > 0) verdict(pen, ouch.lines, y, small, light);
+      // Between the agenda and the controls, where they are at the sides.
+      if (light > 0) verdict(pen, ouch.lines, y, small, light, undefined, view.low ? undefined : FIELD.w * view.scale + 16);
       else if (ouch.age > 1) ouch = null;
     }
     const key = touch ? "TAP" : "SPACE";

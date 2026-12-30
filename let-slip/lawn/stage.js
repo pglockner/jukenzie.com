@@ -20,7 +20,7 @@ import { createLift } from "../shared/lift.js";
 import { createShards } from "../shared/shards.js";
 import { drawStars } from "../shared/space.js";
 import { viewOf } from "../shared/view.js";
-import { besideField, card, corners, dark, DIM, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, verdict } from "../shared/words.js";
+import { besideField, card, corners, dark, DIM, evenRows, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, verdict } from "../shared/words.js";
 
 // What it was, in plain words, and then the rest. The first one also helps.
 const OUCH = {
@@ -243,7 +243,8 @@ export function createLawn({ pen, sound, feel, alone, done, round = one, yard = 
     const rows = (at, list) => {
       const size = Math.max(10, LEAST / viewOf(pen.width, pen.height).scale);
       if (y(at) < 0 || y(at) > FIELD.h + 60) return;
-      list.forEach((t, i) => {
+      // Not wider than the lawn: beside it, on a low screen, are the controls.
+      list.flatMap((t) => evenRows(t, size, FIELD.w - 12)).forEach((t, i) => {
         const half = textWidth(t, size) / 2 + 6, ty = y(at) + i * size * 1.75;
         dark(pen, FIELD.w / 2 - half, ty - size * 0.85, half * 2, size * 1.7);
         write(pen, t, FIELD.w / 2, ty, size, i ? INK.white : INK.gold, { width: 1.3 });
@@ -294,7 +295,8 @@ export function createLawn({ pen, sound, feel, alone, done, round = one, yard = 
       return;
     }
     numbers(pen, [`NAPS LEFT ${world.naps}`], small, sound.muted);
-    map(small, (w - FIELD.w * view.scale) / 2);
+    // On a small screen the last card needs the place.
+    if (state !== "lost" || small === 1) map(small, (w - FIELD.w * view.scale) / 2);
 
     const rows = hints.show(moving ? dt : 0);
     if (state === "play" && !world.open) {

@@ -14,7 +14,7 @@ import { createHints, SOUND, STAY, told as toldHow, wayOf } from "../shared/cont
 import { createShards } from "../shared/shards.js";
 import { drawShip } from "../shared/ship.js";
 import { drawBase, drawStars } from "../shared/space.js";
-import { card, CORNER, dark, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, wordButton, wrapText } from "../shared/words.js";
+import { card, cardBox, cornerOf, dark, inkOf, LEAST, numbers, pulse, ring, sitStay, topButtons, wholeButton, wordButton, wrapText } from "../shared/words.js";
 
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -203,8 +203,9 @@ export function createFlight({ pen, sound, feel, alone, done, round = one, numbe
       y = b.y + (TOP - 12) * b.k - (rows.length + 0.7) * size * 1.7;
     };
     place();
-    // And beside the two in the corner, if it reaches up to them.
-    if (flight.touch && y - size < CORNER.high) { right = Math.min(right, pen.width - CORNER.wide - 12); place(); }
+    // And beside those in the corner, if it reaches up to them.
+    const corner = cornerOf(pen);
+    if (flight.touch && y - size < corner.high) { right = Math.min(right, pen.width - corner.wide - 12); place(); }
     dark(pen, left - 6, y - size, right - left + 12, (rows.length + 1.3) * size * 1.7);
     write(pen, mail.lines[0], left, y, Math.min(size, (right - left) / textWidth(mail.lines[0], 1)), INK.gold, { align: -1, light });
     for (const row of rows) write(pen, row, left, y += size * 1.7, size, INK.white, { align: -1, light });
@@ -212,7 +213,7 @@ export function createFlight({ pen, sound, feel, alone, done, round = one, numbe
 
   // On a phone held sideways the letters reach far to the left, for the buttons are in
   // the corner. What Jukenzie says ends before them.
-  const besideMail = (b) => (flight.touch && !b.tall ? Math.min(b.x, pen.width - CORNER.wide - 262) - 6 : 0);
+  const besideMail = (b) => (flight.touch && !b.tall ? Math.min(b.x, pen.width - cornerOf(pen).wide - 262) - 6 : 0);
 
   function words(b, dt, moving) {
     const beside = besideMail(b);
@@ -222,7 +223,7 @@ export function createFlight({ pen, sound, feel, alone, done, round = one, numbe
       card(pen, [
         ["LET SLIP THE DOG", 46, 0, INK.white],
         ...round.word.title.map((t, i) => [t, 15, i ? 0 : 14, INK.his]),
-      ], h * 0.17);
+      ], Math.max(h * 0.17, h > w ? 88 : 0)); // below the button in the corner, also on the smallest phone
       card(pen, [
         [touch ? "TAP TO WAKE JUKENZIE" : "SPACE OR A CLICK WAKES JUKENZIE", 20, 0, INK.gold, pulse(time, flight.calm)],
         ...CONTROLS.map((c, i) => [toldHow(c, way), 12, i ? 0 : 8, INK.ice, 0.9]),
@@ -233,9 +234,10 @@ export function createFlight({ pen, sound, feel, alone, done, round = one, numbe
         if (touch) flight.buttons = [wordButton(pen, "walk", text, x, y, size)];
         else write(pen, `${way === "pad" ? "X" : "C"}: ${text}`, x, y, size, INK.gold);
       }
+      wholeButton(pen);
       return;
     }
-    numbers(pen, [`NAPS LEFT ${world.naps}`], small, sound.muted);
+    const under = numbers(pen, [`NAPS LEFT ${world.naps}`], small, sound.muted);
 
     if (state !== "end") {
       reading(b, dt, moving);
@@ -257,7 +259,9 @@ export function createFlight({ pen, sound, feel, alone, done, round = one, numbe
     if (said) {
       said.age += moving ? dt : 0;
       const light = Math.min(1, said.age * 8, (said.life - said.age) * 3);
-      if (light > 0) card(pen, [[said.text, said.size, 0, inkOf(said.text), light]], h * (b.tall ? 0.09 : beside ? 0.16 : 0.12), { to: beside || w }); else if (said.age > 1) said = null;
+      const line = [[said.text, said.size, 0, inkOf(said.text), light]], middle = h * (b.tall ? 0.09 : beside ? 0.16 : 0.12), box = cardBox(pen, line, middle, { to: beside || w });
+      // On a low screen the numbers reach down to there.
+      if (light > 0) card(pen, line, beside ? Math.max(middle, under - 4 + (box.bottom - box.top) / 2) : middle, { to: beside || w }); else if (said.age > 1) said = null;
     }
     if (state === "end") {
       card(pen, alone ? [

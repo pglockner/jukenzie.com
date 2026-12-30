@@ -76,6 +76,7 @@ export const PLAYED = [
   ["run", run, () => (w, i) => keys[i] || {}],
   ["run, too late", run, () => (w, i) => (w.phase === "in" ? keys[i] : {})],
 ];
+// Wide, high, a touch screen? and does it have the button for the whole screen?
 export const SIZES = [[1280, 800, false], [390, 844, true], [844, 390, true], [320, 568, true]];
 
 // The walk, without a key, and with a stop at everything that smells.
@@ -83,9 +84,9 @@ export const WALKS = [["the walk", () => () => ({})], ["the walk, sniffing", () 
   .map(([name, player]) => [name, (kit) => createWalk({ ...kit, feel: fresh(WALK) }), player]);
 
 // Plays a stage from its title past its last card, and tells of every picture.
-function play([, make, player], [w, h, touch], seen) {
+function play([, make, player], [w, h, touch, whole], seen) {
   for (const carry of [undefined, { naps: 3 }]) {
-    const pen = paperPen(w, h), stage = make({ pen, sound: noSound, alone: !carry, done() {} }), press = player();
+    const pen = Object.assign(paperPen(w, h), { whole: whole && { on: false } }), stage = make({ pen, sound: noSound, alone: !carry, done() {} }), press = player();
     const show = () => { stage.draw(1, 1 / 20); seen?.(stage, pen); };
     stage.touch = touch;
     show();
@@ -114,7 +115,8 @@ export function fits(list, sizes, said = []) {
     heard = ({ pen, text, x, y, wide, high, px, clear }) => {
       if (/^[Z?]$/.test(text)) return; // drawn, not written
       if (!all.has(text)) all.set(text, what[0]);
-      sizes.set(text, Math.max(sizes.get(text) ?? 0, px));
+      // On a low screen all of the picture is smaller, with the signs in it; the words over it are not.
+      if (pen.flat || h >= 320) sizes.set(text, Math.max(sizes.get(text) ?? 0, px));
       // Signs far off, and those that make way for the thumbs' buttons, don't count.
       if (px >= 8.5 && (pen.flat || !size[2])) {
         const was = still.get(text), n = was?.clear.toFixed(2) === clear.toFixed(2) && was.picture >= picture - 1 ? was.n + 1 : 1;

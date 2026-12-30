@@ -255,9 +255,9 @@ test("once he has taken off a pause or another tab changes nothing, on the card 
       tell("blur"); run.draw(1, 0); tell("focus");
       expect([tail, run.state, run.race.state, clock.running, away.still]).toEqual([tail, "won", "won", true, false]);
       for (let i = 0; i < 1 / STEP; i++) { run.step(none); if (i % 2) run.draw(1, 1 / 60); }
-      pen.cornered = false;
+      pen.corner = [];
       run.draw(1, 1 / 60);
-      expect([run.race.home.t > t + 0.9, pen.cornered]).toEqual([true, false]);
+      expect([run.race.home.t > t + 0.9, pen.corner]).toEqual([true, []]);
       for (let i = 0; i < 4 * 60; i++) if (!over) run.draw(1, 1 / 60);
       expect([run.state, over]).toEqual(tail ? ["over", 1] : ["won", 0]);
     }
