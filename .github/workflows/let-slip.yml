@@ -1,5 +1,6 @@
 # Let Slip the Dog is played by its simulated players, which takes minutes: only
-# when the game, its tests or this file have changed, so that nothing else waits.
+# when the game, its loop on the home page (attract.js), its tests or this file
+# have changed, so that nothing else waits.
 name: Let Slip the Dog
 
 on:
@@ -7,11 +8,13 @@ on:
     branches: [main]
     paths:
       - "let-slip/**"
+      - "attract.js"
       - "tests/let-slip/**"
       - ".github/workflows/let-slip.yml"
   pull_request:
     paths:
       - "let-slip/**"
+      - "attract.js"
       - "tests/let-slip/**"
       - ".github/workflows/let-slip.yml"
 

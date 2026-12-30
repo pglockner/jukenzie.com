@@ -13,19 +13,20 @@ Plain HTML and CSS, no build step.
 | `radio-globe/` | Sweep Radio's page for testers; its Android button starts an email to support@jukenzie.com asking to join the closed test on Google Play (the sender's Google account is then added to the test's list in Play Console by hand), and its "Join the iPhone test" button is TestFlight's public link |
 | `radio-globe/privacy/` | Sweep Radio's privacy policy, the privacy URL for TestFlight and both stores |
 | `radio-globe/blocked.json` | The stations Sweep Radio leaves out, which the app fetches from here; change it with `tool/block` (see below) |
-| `tool/` | `block` and `check`, for that list (see below) |
+| `tool/` | `block` and `check`, for that list, and `attract/`, which records the game's loop for the home page (see below for both) |
 | `plim/` | plim's download page; its version, file links and the commands for setting up a download come from the latest release in `pglockner/plim`, read from GitHub in the visitor's browser (without an answer, the links go to the release page), so a release needs no edit here. `video.mp4` is the video at the top, 29 seconds with sound (music by VelarioMusic, via Pixabay), `poster.webp` its still, and `preview.png` the picture for shared links |
 | `scry/` | scry's page: overview, examples, install instructions, and a silent demo video (`demo.mp4` + `poster.webp`, converted from the repo's demo GIF; `preview.jpg` for shared links) |
 | `ghostty-bg/` | ghostty-bg's page: overview, WebP screenshots (`jellyfish.webp`, `picker.webp`, `orchid.webp`, `lake.webp`, `hearth.webp`; `preview.jpg` for shared links), install instructions and examples |
 | `soapcap-cli/` | Soapcap for the terminal's page: requirements, legal notice pointer, overview, install instructions, and a link to the Mac app at `soapcap/` |
 | `passage/` | Passage, a small green-on-black wireframe maze game in a single HTML file (its own styles), plus `preview.webp` for the home page and `preview.png` for shared links |
 | `boing/` | Boing, a real-time 3D Amiga Boing ball study using vendored Three.js (`vendor/three/`, with its license), plus `preview.webp` for the home page and `preview.jpg` for shared links |
-| `let-slip/` | Let Slip the Dog, an arcade game in glowing lines: plain JavaScript modules drawn with WebGL 2, its sounds made in the browser, one folder per stage (its own styles), plus `preview.webp` for the home page and `preview.jpg` for shared links. `?play=lawn` in the address plays one stage by itself, and `?tune` opens a panel (key `~`) for its numbers; nothing on the site links to either |
+| `let-slip/` | Let Slip the Dog, an arcade game in glowing lines: plain JavaScript modules drawn with WebGL 2, its sounds made in the browser, one folder per stage (its own styles), plus `preview.webp` and the silent loop `attract.mp4` for the home page, and `preview.jpg` for shared links. `?play=lawn` in the address plays one stage by itself, and `?tune` opens a panel (key `~`) for its numbers; nothing on the site links to either |
 | `tests/let-slip/` | The game's tests, and the simulated players they use (see below) |
 | `404.html` | The page Pages shows for a missing address (root-relative links, since it is served at any depth) |
 | `jukenzie.jpg`, `icon.png` | The home page's picture, and the site icon cut from it |
 | `style.css` | Styles for every page except Soapcap, Soapcap Relay, Passage, Boing and Let Slip the Dog |
 | `home-link.js` | Makes links to the home page go back through history when they can; loaded by every page below the home page (see below) |
+| `attract.js` | Plays Let Slip the Dog's loop in its card on the home page, with a button to stop it (see below) |
 | `count.v5.js` | GoatCounter's visit counter, loaded by every page (see below) |
 | `CNAME` | The custom domain, `jukenzie.com` |
 | `.nojekyll` | Tells Pages to serve the files as they are, without a Jekyll build |
@@ -94,9 +95,24 @@ of the app up to 0.21.0 (73) don't read it.
 `bun test --parallel=4 --timeout 60000 tests/let-slip`, from the repo root,
 plays the game's rules with simulated players, without a browser. It takes
 about a minute on an M-series Mac. GitHub runs it on pull requests that change
-the game, its tests or `.github/workflows/let-slip.yml`, and on no others. After
-a change to a mixer, a number or a rule, `tests/let-slip/stock.js` says how to
-check again which mixes may be played.
+the game, `attract.js`, the tests or `.github/workflows/let-slip.yml`, and on no
+others. After a change to a mixer, a number or a rule, `tests/let-slip/stock.js`
+says how to check again which mixes may be played.
+
+## Let Slip the Dog's loop on the home page
+
+`let-slip/attract.mp4` is 15 seconds of the real game, without sound: the leap
+past the robot, asleep under the title and off, a bark at the meeting, the
+sprinkler, three turns and lying down, and the run back into the leap. It shows
+nothing of how the game ends. `attract.js` fetches it when the card comes near
+the screen and plays it while the card is in view; with Reduce Motion, a data
+saver or no JavaScript, the still picture (`preview.webp`) stays.
+
+`CHROME=/path/to/chromium bun tool/attract/record.js` records it again, without
+a window, in about a minute; it needs ffmpeg. The scenes are in
+`tool/attract/scenes.js`. The loop begins and ends at the moment of the still
+picture, so after a new still picture, or a change to how the dog runs or jumps
+or to the first base, the numbers in `LEAP` there have to be found again.
 
 ## Previewing
 
