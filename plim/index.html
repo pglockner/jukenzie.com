@@ -26,7 +26,7 @@
   <h1>plim</h1>
   <p class="tagline">Play Local Inline Music</p>
 
-  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them right where you typed, then gets out of the way. It's one small program that decodes MP3, FLAC, Opus and the rest itself, so there's no FFmpeg to install.</p>
+  <p class="lead">A small command-line audio player for macOS, Linux and Windows. Give it a file, a few files or a folder, and it plays them gaplessly right where you typed, then gets out of the way. It's one small program that decodes MP3, FLAC, Opus and the rest itself, so there's no FFmpeg to install.</p>
 
   <figure class="demo">
     <video src="video.mp4" poster="poster.webp" width="1440" height="1204" controls playsinline preload="metadata"
@@ -73,14 +73,13 @@
   <p>Each download is a folder holding <code>plim</code> (<code>plim.exe</code> on Windows), its license and its README. These commands assume the download is in your Downloads folder.</p>
 
   <h3 id="install-mac">macOS</h3>
-  <p>In Terminal: unpack it, clear the download flag, put <code>plim</code> on your PATH, and play something.</p>
+  <p>In Terminal: unpack it, put <code>plim</code> on your PATH, and play something.</p>
 <pre><code>cd ~/Downloads
 tar -xf <span data-stem="aarch64-apple-darwin">plim-v*-aarch64-apple-darwin</span>.tar.gz
-xattr -d com.apple.quarantine <span data-stem="aarch64-apple-darwin">plim-v*-aarch64-apple-darwin</span>/plim
 sudo mkdir -p /usr/local/bin
 sudo mv <span data-stem="aarch64-apple-darwin">plim-v*-aarch64-apple-darwin</span>/plim /usr/local/bin/
 plim song.mp3</code></pre>
-  <p class="fine">The Mac builds aren't signed by Apple yet, so macOS refuses to run one downloaded in a browser until the <code>xattr</code> line clears its quarantine flag. If it answers “No such xattr”, there was nothing to clear. On an Intel Mac, use the Intel download and put <code>x86_64</code> in place of <code>aarch64</code>.</p>
+  <p class="fine">The Mac builds are signed and notarized by Apple. The first start needs an internet connection. On an Intel Mac, use the Intel download and put <code>x86_64</code> in place of <code>aarch64</code>.</p>
 
   <h3 id="install-linux">Linux</h3>
 <pre><code>cd ~/Downloads
